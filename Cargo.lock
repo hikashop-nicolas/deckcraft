@@ -2687,6 +2687,7 @@ dependencies = [
 name = "deckcraft-wasm"
 version = "0.20.0"
 dependencies = [
+ "deckcraft-anim",
  "deckcraft-engine",
  "deckcraft-geom",
  "deckcraft-model",
