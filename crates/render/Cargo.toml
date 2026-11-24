@@ -28,3 +28,8 @@ vello_cpu = { workspace = true, features = ["multithreading"] }
 
 [dev-dependencies]
 craft-metafile = { workspace = true, features = ["write"] }
+
+[features]
+default = ["tiff-webp"]
+# Decode TIFF and WebP pictures. Without it they are drawn from a display copy the host supplies (`set_display_copy`).
+tiff-webp = ["image/tiff", "image/webp"]
