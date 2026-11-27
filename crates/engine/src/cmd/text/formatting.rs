@@ -47,18 +47,18 @@ pub(crate) fn format_run_levels(
         return Err(bad("format", SELECT_TEXT_OR_SHAPE));
     }
     let cells = st.selection.cells;
-    // Effective run props of every level of the selected placeholders, resolved before editing.
-    let effective: Vec<(ShapeId, Vec<RunProps>)> = if editing_master(st) {
+    // Effective run props of every level of the selected shapes (on a layout or master, its placeholders), resolved before editing,
+    // so a relative change steps each shape from the size it shows.
+    let on_master = editing_master(st);
+    let effective: Vec<(ShapeId, Vec<RunProps>)> = {
         let ctx = crate::cmd::text::ctx_for(&st.doc, &st.selection);
         ids.iter()
             .filter_map(|id| {
-                let sh = st.shape(*id).filter(|sh| sh.ph.is_some())?;
+                let sh = st.shape(*id).filter(|sh| !on_master || sh.ph.is_some())?;
                 let ctx = ctx.as_ref()?;
                 Some((*id, (0..LIST_LEVELS).map(|l| deckcraft_model::resolve::level_style(ctx, sh, l).run).collect()))
             })
             .collect()
-    } else {
-        Vec::new()
     };
     edit_shapes(s, &json!({"ids": ids}), "format", |sh| {
         let id = sh.id;
@@ -77,6 +77,10 @@ pub(crate) fn format_run_levels(
                     }
                 }
             }
+            ShapeKind::Group { children, .. } => format_members(children, f, 0),
+            // A picture, chart or media clip holds no text of its own.
+            ShapeKind::Picture { .. } | ShapeKind::Chart(_) | ShapeKind::Media(_) | ShapeKind::Model3d { .. } | ShapeKind::Opaque { .. }
+                if sh.text.is_none() => {}
             _ => {
                 let body = sh.text.get_or_insert_with(TextBody::default);
                 // Text that is still empty keeps the formatting on an end mark, so a size set
@@ -92,13 +96,16 @@ pub(crate) fn format_run_levels(
                     }
                     None => ed::format_all(body, f),
                 }
-                // The whole shape is selected: every level of its list style.
-                if let Some(eff) = eff {
-                    for (l, eff) in (0..LIST_LEVELS).zip(eff) {
-                        let mut lvl = body.list_style.level(l).cloned().unwrap_or_default();
-                        lf(&mut lvl.run, eff);
-                        body.list_style.set(l, lvl);
+                // The whole shape is selected: every level of its list style (on a slide, the levels it has).
+                match eff {
+                    Some(eff) if on_master => {
+                        for (l, eff) in (0..LIST_LEVELS).zip(eff) {
+                            let mut lvl = body.list_style.level(l).cloned().unwrap_or_default();
+                            lf(&mut lvl.run, eff);
+                            body.list_style.set(l, lvl);
+                        }
                     }
+                    _ => body.list_style.levels.iter_mut().flatten().for_each(|lv| f(&mut lv.run)),
                 }
             }
         }
@@ -108,6 +115,24 @@ pub(crate) fn format_run_levels(
         fit_text_box(s, id)?;
     }
     ok()
+}
+
+/// A selected group's members: their own text, whole tables, nested groups.
+fn format_members(children: &mut [deckcraft_model::Shape], f: &(dyn Fn(&mut RunProps) + Send + Sync), depth: usize) {
+    if depth > 64 {
+        return;
+    }
+    for c in children {
+        match &mut c.kind {
+            ShapeKind::Group { children, .. } => format_members(children, f, depth + 1),
+            ShapeKind::Table(t) => t.rows.iter_mut().flat_map(|r| r.cells.iter_mut()).for_each(|cell| ed::format_all(&mut cell.text, f)),
+            _ => {
+                if let Some(body) = c.text.as_mut() {
+                    ed::format_all(body, f);
+                }
+            }
+        }
+    }
 }
 
 /// Format the runs of [a, b) paragraph by paragraph, each with its own level's effective props, so
