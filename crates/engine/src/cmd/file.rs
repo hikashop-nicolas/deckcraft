@@ -414,6 +414,9 @@ const PPT_UNKEPT_COMMANDS: &[&str] =
 fn format_caps(_s: &mut Session, p: &Value) -> Result<Value> {
     let asked = str_param(p, "format").unwrap_or("pptx");
     let format = format_for_path(&format!("x.{asked}"));
+    if matches!(format, "odp" | "otp" | "fodp") {
+        return Ok(odp_caps(format));
+    }
     if format != "ppt" {
         return Ok(json!({"format": asked, "transitions": null, "animations": null, "presets": null, "commands": []}));
     }
@@ -428,6 +431,26 @@ fn format_caps(_s: &mut Session, p: &Value) -> Result<Value> {
     let presets: Vec<&str> = deckcraft_geom::preset::CATALOG.iter().map(|i| i.name).filter(|n| craft_ppt_binary::writable_preset(n)).collect();
     // The .ppt writer keeps no animations yet.
     Ok(json!({"format": format, "transitions": transitions, "animations": [], "presets": presets, "commands": PPT_UNKEPT_COMMANDS}))
+}
+
+/// Commands whose result an OpenDocument file can't keep: click actions on shapes.
+const ODP_UNKEPT_COMMANDS: &[&str] = &["insert.actionButton", "insert.zoom"];
+
+/// What an OpenDocument presentation keeps: the transitions, options and effects ODF names; every
+/// preset shape (ODF draws the rest from their geometry).
+fn odp_caps(format: &str) -> Value {
+    use deckcraft_pptx::odp_fx;
+    let transitions: Vec<Value> = deckcraft_model::anim::TRANSITIONS
+        .iter()
+        .filter(|t| odp_fx::transition_supported(t.0))
+        .map(|t| {
+            let kept = odp_fx::transition_options(t.0);
+            let options: Vec<&str> = t.4.iter().copied().filter(|o| kept.contains(o)).collect();
+            json!({"id": t.0, "options": options})
+        })
+        .collect();
+    let animations: Vec<&str> = deckcraft_model::anim::ANIMATIONS.iter().map(|a| a.0).filter(|e| odp_fx::effect_supported(e)).collect();
+    json!({"format": format, "transitions": transitions, "animations": animations, "presets": null, "commands": ODP_UNKEPT_COMMANDS})
 }
 
 /// A `.ppt` file of `doc` and what it couldn't keep. Table styles are written into the cells

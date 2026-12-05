@@ -1584,6 +1584,42 @@ fn ppt_format_caps_offer_only_what_a_ppt_keeps() {
     assert!(s.execute("file.formatCaps", &json!({"format": "pptx"})).unwrap()["transitions"].is_null());
 }
 
+/// What `file.formatCaps` offers for OpenDocument saves keeps, and what it leaves out is lost.
+#[test]
+fn odp_format_caps_offer_only_what_an_odp_keeps() {
+    let mut s = Session::new();
+    s.execute("file.new", &json!({})).unwrap();
+    let caps = s.execute("file.formatCaps", &json!({"format": "odp"})).unwrap();
+    let lost = |s: &mut Session| s.execute("file.saveBytes", &json!({"format": "odp"})).unwrap()["lost"].as_array().unwrap().clone();
+    for t in caps["transitions"].as_array().unwrap() {
+        let options = t["options"].as_array().unwrap();
+        for o in options.iter().cloned().chain(options.is_empty().then(|| json!(""))) {
+            s.execute("transition.set", &json!({"kind": t["id"], "option": o})).unwrap();
+            assert!(lost(&mut s).is_empty(), "{t} {o}");
+        }
+    }
+    let id = s.execute("insert.textBox", &json!({"rect": [10, 10, 200, 50], "text": "Moves"})).unwrap()["id"].clone();
+    for e in caps["animations"].as_array().unwrap() {
+        use deckcraft_model::anim::{ANIMATIONS, AnimClass};
+        let a = ANIMATIONS.iter().find(|a| a.0 == e.as_str().unwrap()).unwrap();
+        let (class, path) = match a.2 {
+            AnimClass::Path => ("path", json!([[0, 0], [50, 20]])),
+            AnimClass::Emphasis => ("emphasis", json!(null)),
+            AnimClass::Exit => ("exit", json!(null)),
+            _ => ("entrance", json!(null)),
+        };
+        let mut params = json!({"effect": e, "class": class, "ids": [id]});
+        if !path.is_null() {
+            params["path"] = path;
+        }
+        s.execute("animation.add", &params).unwrap();
+    }
+    assert!(lost(&mut s).is_empty(), "{:?}", lost(&mut s));
+    assert!(!caps["transitions"].as_array().unwrap().iter().any(|t| t["id"] == "morph"));
+    s.execute("transition.set", &json!({"kind": "morph"})).unwrap();
+    assert!(!lost(&mut s).is_empty());
+}
+
 #[test]
 fn every_command_survives_empty_and_hostile_params() {
     let mut s = Session::new();
@@ -8626,7 +8662,10 @@ fn exports_odp_with_text_shapes_pictures_and_notes() {
     assert!(content.contains("smil:type=\"pushWipe\"") && content.contains("smil:subtype=\"fromLeft\""));
     assert!(content.contains("fo:clip=\"rect(") && content.contains("draw:fill=\"gradient\"") && content.contains("draw:stroke=\"dash\""));
     assert!(styles.contains("<draw:gradient ") && styles.contains("draw:start-color=\"#ff0000\"") && styles.contains("<draw:stroke-dash "));
-    assert!(content.contains("Pictures/object"), "the chart is drawn as a picture");
+    assert!(
+        content.contains("<draw:object xlink:href=\"./Object 1\"") && content.contains("ObjectReplacements/Object 1"),
+        "a chart object, and its picture"
+    );
     assert!(styles.contains("<draw:hatch ") && content.contains("draw:fill=\"hatch\""));
     assert!(content.contains("presentation:preset-id=\"ooo-entrance-fade-in\"") && content.contains("smil:targetElement=\"shape"));
     let _ = std::fs::remove_dir_all(&dir);
