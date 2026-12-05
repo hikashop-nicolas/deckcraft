@@ -10,6 +10,7 @@
 mod cfb;
 mod convert;
 mod odp;
+pub mod odp_fx;
 pub mod odp_write;
 mod xml;
 
