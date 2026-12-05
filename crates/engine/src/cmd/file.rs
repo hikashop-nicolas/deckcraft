@@ -427,11 +427,11 @@ fn format_caps(_s: &mut Session, p: &Value) -> Result<Value> {
         })
         .collect();
     let presets: Vec<&str> = deckcraft_geom::preset::CATALOG.iter().map(|i| i.name).filter(|n| craft_ppt_binary::writable_preset(n)).collect();
-    // The .ppt writer keeps no animations yet.
+    let animations: Vec<&str> = deckcraft_model::anim::ANIMATIONS.iter().map(|a| a.0).filter(|e| craft_ppt_binary::writable_animation(e)).collect();
     // A .ppt transition plays at one of three speeds (ms); other lengths go to the nearest.
     let durations = [250, 500, 750];
     Ok(
-        json!({"format": format, "transitions": transitions, "transitionDurations": durations, "animations": [], "presets": presets, "commands": PPT_UNKEPT_COMMANDS}),
+        json!({"format": format, "transitions": transitions, "transitionDurations": durations, "animations": animations, "presets": presets, "commands": PPT_UNKEPT_COMMANDS}),
     )
 }
 

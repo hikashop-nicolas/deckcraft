@@ -1575,6 +1575,25 @@ fn ppt_format_caps_offer_only_what_a_ppt_keeps() {
             assert_eq!(lost(&mut s), 0, "{t} {o}");
         }
     }
+    let id = s.execute("insert.textBox", &json!({"rect": [10, 10, 200, 50], "text": "Moves"})).unwrap()["id"].clone();
+    let animations = ids("animations");
+    assert!(!animations.is_empty());
+    for e in &animations {
+        use deckcraft_model::anim::{ANIMATIONS, AnimClass};
+        let a = ANIMATIONS.iter().find(|a| a.0 == e).unwrap();
+        let class = match a.2 {
+            AnimClass::Path => "path",
+            AnimClass::Emphasis => "emphasis",
+            AnimClass::Exit => "exit",
+            _ => "entrance",
+        };
+        let mut params = json!({"effect": e, "class": class, "ids": [id]});
+        if a.2 == AnimClass::Path {
+            params["path"] = json!([[0, 0], [50, 20]]);
+        }
+        s.execute("animation.add", &params).unwrap();
+    }
+    assert_eq!(lost(&mut s), 0);
     // What isn't offered is lost when saved.
     assert!(!transitions.iter().any(|t| t == "vortex"));
     s.execute("transition.set", &json!({"kind": "vortex"})).unwrap();
