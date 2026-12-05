@@ -800,6 +800,9 @@ fn shape(o: &mut Out, ctx: &Ctx, sh: &Shape, xf: Xfrm, w: &mut String) {
     if sh.hidden {
         return;
     }
+    if sh.click.is_some() || sh.hover.is_some() {
+        o.lose("click actions on shapes");
+    }
     o.written.push(sh.id);
     let mut name = if sh.name.is_empty() { String::new() } else { format!(" draw:name=\"{}\"", esc_attr(&sh.name)) };
     if o.animated.contains(&sh.id) {
