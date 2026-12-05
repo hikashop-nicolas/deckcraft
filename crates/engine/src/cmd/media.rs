@@ -39,7 +39,7 @@ pub fn specs() -> Vec<CommandSpec> {
             "Pictures to Convert",
             [],
             None,
-            "{} → [{media, name, contentType, data: base64}]: pictures this build can't decode (TIFF, WebP) and has no display copy for",
+            "{} → [{media, embedded?, name, contentType, data: base64}]: pictures this build can't decode (TIFF, WebP) and has no display copy for; `embedded` numbers an image inside a WMF/EMF drawing",
             has_doc,
             undecodable
         ),
@@ -48,7 +48,7 @@ pub fn specs() -> Vec<CommandSpec> {
             "Set Display Copy",
             [],
             None,
-            "{media, data: base64 PNG or JPEG}: draw and export this copy in the picture's place; the file keeps the original",
+            "{media, embedded?, data: base64 PNG or JPEG}: draw and export this copy in the picture's place (or in place of image `embedded` inside a drawing); the file keeps the original",
             has_doc,
             set_display
         ),
@@ -194,10 +194,31 @@ fn undecodable(s: &mut Session, _p: &Value) -> Result<Value> {
         .doc
         .media
         .iter()
-        .filter(|m| deckcraft_render::undecodable_format(&m.data) && deckcraft_render::display_copy(&m.data).is_none())
-        .map(|m| json!({"media": m.id, "name": m.name, "contentType": m.content_type, "data": super::base64_encode(&m.data)}))
+        .flat_map(|m| {
+            if craft_metafile::is_metafile(&m.data) {
+                // Images inside a drawing, by their place in it (`embedded` for media.setDisplay).
+                return craft_metafile::undecodable_images(&m.data)
+                    .into_iter()
+                    .enumerate()
+                    .filter(|(_, img)| deckcraft_render::undecodable_format(img) && deckcraft_render::display_copy(img).is_none())
+                    .map(|(n, img)| json!({"media": m.id, "embedded": n, "name": m.name, "contentType": image_mime(&img), "data": super::base64_encode(&img)}))
+                    .collect();
+            }
+            if deckcraft_render::undecodable_format(&m.data) && deckcraft_render::display_copy(&m.data).is_none() {
+                return vec![json!({"media": m.id, "name": m.name, "contentType": m.content_type, "data": super::base64_encode(&m.data)})];
+            }
+            Vec::new()
+        })
         .collect();
     Ok(Value::Array(list))
+}
+
+fn image_mime(img: &[u8]) -> &'static str {
+    match image::guess_format(img) {
+        Ok(image::ImageFormat::Tiff) => "image/tiff",
+        Ok(image::ImageFormat::WebP) => "image/webp",
+        _ => "application/octet-stream",
+    }
 }
 
 /// A display copy the host converted for picture `media`: drawn and exported in its place; saving keeps the original.
@@ -208,9 +229,18 @@ fn set_display(s: &mut Session, p: &Value) -> Result<Value> {
     if deckcraft_render::undecodable_format(&copy) || deckcraft_render::decode_image(&copy).is_none() {
         return Err(bad(CMD, "the copy must be a picture this build decodes (PNG or JPEG)"));
     }
-    let original = s.doc()?.doc.media(id).map(|m| m.data.clone()).ok_or_else(|| bad(CMD, "no such media"))?;
+    let mut original = s.doc()?.doc.media(id).map(|m| m.data.clone()).ok_or_else(|| bad(CMD, "no such media"))?;
+    let embedded = p.get("embedded").and_then(Value::as_u64);
+    if let Some(n) = embedded {
+        let n = usize::try_from(n).map_err(|_| bad(CMD, "no such embedded image"))?;
+        let img = craft_metafile::undecodable_images(&original).into_iter().nth(n).ok_or_else(|| bad(CMD, "no such embedded image"))?;
+        original = std::sync::Arc::new(img);
+    }
     deckcraft_render::set_display_copy(&original, copy);
-    Ok(json!({"media": id}))
+    Ok(match embedded {
+        Some(n) => json!({"media": id, "embedded": n}),
+        None => json!({"media": id}),
+    })
 }
 
 /// Pause or play an animated GIF picture (`id` / `ids` / the selection, else the only one on the
@@ -393,6 +423,77 @@ mod tests {
         assert_eq!(deckcraft_render::decode_image(&tiff).map(|i| i.dimensions()), Some((2, 2)));
         assert_eq!(s.execute("media.undecodable", &json!({})).expect("list"), json!([]));
         assert_eq!(s.doc().expect("doc").doc.media(media).expect("media").data.as_slice(), tiff.as_slice(), "the file keeps the TIFF");
+    }
+
+    /// An EMF+ drawing of 100 x 50 px whose only record draws `img` (a compressed bitmap) over all of it.
+    #[cfg(not(feature = "picture-codecs"))]
+    fn emf_drawing(img: &[u8]) -> Vec<u8> {
+        let cat = |v: &[&[u8]]| v.concat();
+        let u = |n: u32| n.to_le_bytes();
+        let f = |v: [f32; 4]| v.iter().flat_map(|x| x.to_le_bytes()).collect::<Vec<u8>>();
+        let plus = |ty: u16, flags: u16, data: &[u8]| {
+            cat(&[&ty.to_le_bytes(), &flags.to_le_bytes(), &u(12 + data.len() as u32), &u(data.len() as u32), data])
+        };
+        let object = cat(&[&u(0xDBC0_1002), &u(1), &u(2), &u(2), &u(0), &u(0), &u(1), img]);
+        let draw = cat(&[&u(0), &u(2), &f([0.0, 0.0, 2.0, 2.0]), &f([0.0, 0.0, 100.0, 50.0])]);
+        let mut records = cat(&[
+            &plus(0x4001, 0, &cat(&[&u(0xDBC0_1002), &u(0), &u(96), &u(96)])),
+            &plus(0x4008, 0x0500, &object),
+            &plus(0x401A, 0, &draw),
+            &plus(0x4002, 0, &[]),
+        ]);
+        records.resize(records.len().div_ceil(4) * 4, 0);
+        let comment = cat(&[&u(70), &u(16 + records.len() as u32), &u(4 + records.len() as u32), b"EMF+", &records]);
+        let eof = cat(&[&u(14), &u(20), &u(0), &u(16), &u(20)]);
+        let rect = |r: [i32; 4]| r.iter().flat_map(|x| x.to_le_bytes()).collect::<Vec<u8>>();
+        let total = 88 + comment.len() + eof.len();
+        let header = cat(&[
+            &u(1),
+            &u(88),
+            &rect([0, 0, 99, 49]),
+            &rect([0, 0, 2646, 1323]),
+            &u(0x464D_4520),
+            &u(0x1_0000),
+            &u(total as u32),
+            &u(3),
+            &[1, 0, 0, 0],
+            &u(0),
+            &u(0),
+            &u(0),
+            &u(1920),
+            &u(1080),
+            &u(508),
+            &u(286),
+        ]);
+        cat(&[&header, &comment, &eof])
+    }
+
+    #[cfg(not(feature = "picture-codecs"))]
+    #[test]
+    fn a_tiff_inside_a_drawing_is_drawn_from_the_hosts_copy() {
+        // Another pixel than the other tests' TIFF: display copies are shared by content.
+        let mut tiff = tiny_tiff();
+        if let Some(px) = tiff.last_mut() {
+            *px = 0;
+        }
+        let drawing = emf_drawing(&tiff);
+        let mut s = Session::with_new();
+        let _ = s.execute("slide.new", &json!({"layout": "blank"}));
+        let media = s.edit(|doc, _| Ok(doc.add_media("drawing.emf", "image/x-emf", drawing.clone()).expect("media"))).expect("edit");
+        let opaque = |d: &[u8]| deckcraft_render::decode_image(d).map_or(0, |i| i.pixels().filter(|p| p[3] > 0).count());
+        let before = opaque(&drawing);
+        let list = s.execute("media.undecodable", &json!({})).expect("list");
+        assert_eq!(list.as_array().map(Vec::len), Some(1));
+        assert_eq!(list[0]["embedded"], 0);
+        assert_eq!(list[0]["data"].as_str().and_then(base64_decode).as_deref(), Some(tiff.as_slice()));
+        let mut png = Vec::new();
+        image::DynamicImage::ImageRgba8(image::RgbaImage::from_pixel(2, 2, image::Rgba([0, 0, 255, 255])))
+            .write_to(&mut std::io::Cursor::new(&mut png), image::ImageFormat::Png)
+            .expect("png");
+        assert!(s.execute("media.setDisplay", &json!({"media": media, "embedded": 1, "data": base64_encode(&png)})).is_err());
+        s.execute("media.setDisplay", &json!({"media": media, "embedded": 0, "data": base64_encode(&png)})).expect("set");
+        assert!(opaque(&drawing) > before, "the copy fills the drawing");
+        assert_eq!(s.execute("media.undecodable", &json!({})).expect("list"), json!([]));
     }
 
     /// With the decoders, the same TIFF needs nothing from the host.

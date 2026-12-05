@@ -12,7 +12,7 @@ const BUDGET: usize = 512 << 20;
 /// Largest straight-RGBA picture a decode may produce (bytes, 4 per pixel). Checked from the
 /// header before decoding and again before the conversion to RGBA, which the decoder's own
 /// allocation limit doesn't cover (a grey image converts to four times its decoded size).
-const MAX_RGBA: u64 = 512 << 20;
+pub(crate) const MAX_RGBA: u64 = 512 << 20;
 
 /// Pictures that failed to decode, remembered so they aren't retried every frame: at most this
 /// many, holding at most this many encoded bytes (oldest forgotten first). Larger failed inputs
@@ -144,6 +144,9 @@ pub fn set_display_copy(original: &[u8], copy: Vec<u8>) {
         c.bad.clear();
         c.bad_order.clear();
         c.bad_bytes = 0;
+        // A metafile drawn before may carry the original inside it: draw it again with the copy.
+        c.map.retain(|_, e| !crate::metafile::is_metafile(&e._bytes));
+        c.bytes = c.map.values().map(|e| e.pm.width() as usize * e.pm.height() as usize * 4).sum();
     });
 }
 
@@ -213,7 +216,7 @@ fn fits(w: u32, h: u32, max: u64) -> bool {
 
 /// Decode a raster picture to RGBA, refusing (before decoding, by its header, and again before
 /// the RGBA conversion) any whose RGBA would exceed `max` bytes.
-fn decode_raster(bytes: &[u8], max: u64) -> Option<image::RgbaImage> {
+pub(crate) fn decode_raster(bytes: &[u8], max: u64) -> Option<image::RgbaImage> {
     let reader = image::ImageReader::new(std::io::Cursor::new(bytes)).with_guessed_format().ok()?;
     if let Ok((w, h)) = reader.into_dimensions()
         && !fits(w, h, max)

@@ -31,10 +31,21 @@ pub fn is_metafile(bytes: &[u8]) -> bool {
     craft_metafile::is_metafile(bytes)
 }
 
+/// An image file inside a metafile that craft-metafile doesn't decode: decoded here (WebP with
+/// `tiff-webp`), else from the host's display copy.
+fn display_copy(img: &[u8]) -> Option<craft_metafile::Decoded> {
+    let rgba = match crate::images::display_copy(img) {
+        Some(copy) => crate::images::decode_raster(&copy, crate::images::MAX_RGBA)?,
+        None if !crate::images::undecodable_format(img) => crate::images::decode_raster(img, crate::images::MAX_RGBA)?,
+        None => return None,
+    };
+    Some(craft_metafile::Decoded { width: rgba.width(), height: rgba.height(), rgba: rgba.into_raw() })
+}
+
 /// Draw the metafile `bytes` into straight RGBA with its longer side `side` px (transparent where
 /// it draws nothing). `None` when it doesn't parse or has no size.
 pub fn rasterize(bytes: &[u8], side: u32) -> Option<image::RgbaImage> {
-    let mut pic = craft_metafile::parse(bytes).ok()?;
+    let mut pic = craft_metafile::parse_with(bytes, std::rc::Rc::new(display_copy)).ok()?;
     if !pic.has_size() {
         return None;
     }
