@@ -1690,7 +1690,7 @@ dependencies = [
 [[package]]
 name = "craft-metafile"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=82ae5969349f2f70175011e01983eea32e4ae905#82ae5969349f2f70175011e01983eea32e4ae905"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=311bbc21c23a7cda9a74add3f605ee3869007227#311bbc21c23a7cda9a74add3f605ee3869007227"
 dependencies = [
  "encoding_rs",
  "image",
