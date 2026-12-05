@@ -1555,6 +1555,34 @@ fn a_styled_table_saved_as_ppt_keeps_its_look() {
     assert_eq!(head.text.text(), "Head");
 }
 
+/// What `file.formatCaps` offers for .ppt saves without loss, and it leaves out what a save loses.
+#[test]
+fn ppt_format_caps_offer_only_what_a_ppt_keeps() {
+    let mut s = Session::new();
+    s.execute("file.new", &json!({})).unwrap();
+    let caps = s.execute("file.formatCaps", &json!({"format": "ppt"})).unwrap();
+    let ids = |k: &str| caps[k].as_array().unwrap().iter().map(|v| v.get("id").unwrap_or(v).as_str().unwrap().to_string()).collect::<Vec<_>>();
+    let (transitions, presets) = (ids("transitions"), ids("presets"));
+    let lost = |s: &mut Session| s.execute("file.saveBytes", &json!({"format": "ppt"})).unwrap()["lost"].as_array().unwrap().len();
+    for (i, p) in presets.iter().enumerate() {
+        s.execute("shape.insert", &json!({"preset": p, "rect": [10 + (i % 20) * 30, 10 + (i / 20) * 30, 20, 20]})).unwrap();
+    }
+    assert_eq!(lost(&mut s), 0);
+    for t in caps["transitions"].as_array().unwrap() {
+        for o in t["options"].as_array().unwrap() {
+            s.execute("transition.set", &json!({"kind": t["id"], "option": o})).unwrap();
+            assert_eq!(lost(&mut s), 0, "{t} {o}");
+        }
+    }
+    // What isn't offered is lost when saved.
+    assert!(!transitions.iter().any(|t| t == "vortex"));
+    s.execute("transition.set", &json!({"kind": "vortex"})).unwrap();
+    assert!(lost(&mut s) > 0);
+    assert!(caps["commands"].as_array().unwrap().iter().any(|c| c == "insert.chart"));
+    // A format with no limits says so.
+    assert!(s.execute("file.formatCaps", &json!({"format": "pptx"})).unwrap()["transitions"].is_null());
+}
+
 #[test]
 fn every_command_survives_empty_and_hostile_params() {
     let mut s = Session::new();

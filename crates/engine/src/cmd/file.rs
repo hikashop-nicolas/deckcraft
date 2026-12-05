@@ -36,6 +36,15 @@ pub fn specs() -> Vec<CommandSpec> {
         cmd!(noundo "file.save", "Save", ["File"], Some("Cmd+S"), "{path?, format?: deckcraft|pptx}", has_doc, save),
         cmd!(noundo "file.saveAs", "Save As…", ["File"], Some("Cmd+Shift+S"), "{path, format?}", has_doc, save_as),
         cmd!(noundo "file.saveTemplate", "Save as Template…", ["File"], None, "{path}", has_doc, save_as),
+        cmd!(
+            query "file.formatCaps",
+            "Save Format Capabilities",
+            [],
+            None,
+            "{format: pptx|ppt|… (else by extension)} → {format, transitions: [{id, options}]|null, animations: [id]|null, presets: [name]|null, commands: [id]} (null: no limit; commands: what the format can't keep)",
+            always,
+            format_caps
+        ),
         cmd!(query "file.saveBytes", "Save to Data", [], None, "{format?: deckcraft|pptx|ppt} → {data: base64, lost?: what a .ppt couldn't keep}", has_doc, save_bytes_cmd),
         cmd!(noundo "file.export", "Export…", ["File"], None, "{path, format?: png|jpeg|pptx|deckcraft|outline|rtf|pdf|gif (else by path), slide?: index, all?: bool, scale?: px per pt, layout?: slides|notes|handouts (pdf), perPage?: 1|2|3|4|6|9, paper?: letter|a4|legal|a3 (pdf), orientation?: portrait|landscape (pdf), dpi?, slides?: [index]|range (\"1-3,5\"), includeHidden?, textLayer?, frame?, transparentBackground?: bool (png: leave the slide background out), width?: px 16-3840|small|medium|large|extraLarge (gif), secondsPerSlide?: 0.1-600 (gif; 5), loop?: bool (gif; true: forever)} → {path, bytes} or {files} (png, jpeg); gif adds frames, width, height, secondsPerSlide", has_doc, export),
         cmd!(
@@ -388,6 +397,32 @@ fn report_damage(s: &mut Session, damaged: &Damage) -> Result<()> {
     text.push_str("It was opened as a repaired copy; save it under a new name to keep the original file.");
     s.ui_requests.push(crate::UiRequest::Message { text });
     Ok(())
+}
+
+/// Commands whose result a .ppt file can't keep: charts, media, icons (freeforms), links and
+/// click actions (zooms and action buttons are links).
+const PPT_UNKEPT_COMMANDS: &[&str] =
+    &["insert.chart", "insert.video", "insert.audio", "insert.media", "insert.icon", "insert.hyperlink", "insert.actionButton", "insert.zoom"];
+
+/// What a save format can keep, so a host offers only that. A `null` list means no limit;
+/// content already in the document is still named by the save's loss report.
+fn format_caps(_s: &mut Session, p: &Value) -> Result<Value> {
+    let asked = str_param(p, "format").unwrap_or("pptx");
+    let format = format_for_path(&format!("x.{asked}"));
+    if format != "ppt" {
+        return Ok(json!({"format": asked, "transitions": null, "animations": null, "presets": null, "commands": []}));
+    }
+    let transitions: Vec<Value> = deckcraft_model::anim::TRANSITIONS
+        .iter()
+        .filter_map(|t| {
+            let options: Vec<&str> = t.4.iter().copied().filter(|o| craft_ppt_binary::writable_transition(t.0, o)).collect();
+            let kept = if t.4.is_empty() { craft_ppt_binary::writable_transition(t.0, "") } else { !options.is_empty() };
+            kept.then(|| json!({"id": t.0, "options": options}))
+        })
+        .collect();
+    let presets: Vec<&str> = deckcraft_geom::preset::CATALOG.iter().map(|i| i.name).filter(|n| craft_ppt_binary::writable_preset(n)).collect();
+    // The .ppt writer keeps no animations yet.
+    Ok(json!({"format": format, "transitions": transitions, "animations": [], "presets": presets, "commands": PPT_UNKEPT_COMMANDS}))
 }
 
 /// A `.ppt` file of `doc` and what it couldn't keep. Table styles are written into the cells
