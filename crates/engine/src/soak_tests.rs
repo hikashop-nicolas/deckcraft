@@ -123,6 +123,10 @@ fn soak(seed: u64, steps: usize) {
             let _ = s.execute("slide.duplicate", &json!({"index": i}));
         }
     }
+    // Text in the soak's scripts loads fallback fonts once; do it before memory is sampled.
+    if s.execute("insert.textBox", &json!({"text": "Soak ✓ שלום 漢字"})).is_ok() {
+        let _ = s.execute("edit.undo", &json!({}));
+    }
     let ids: Vec<&'static str> = command_specs().iter().map(|c| c.id).filter(|id| !skipped(id)).collect();
     let mut r = Rng(seed | 1);
     let mut log: VecDeque<String> = VecDeque::new();
