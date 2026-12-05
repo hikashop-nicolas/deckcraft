@@ -1521,7 +1521,7 @@ fn save_as_ppt_and_reopen() {
     let r = s.execute("file.saveBytes", &json!({"format": "ppt"})).unwrap();
     assert!(r["lost"].is_array());
     let data = r["data"].as_str().unwrap().to_string();
-    assert!(deckcraft_ppt::sniff(&crate::cmd::base64_decode(&data).unwrap()));
+    assert!(deckcraft_pptx::sniff_ppt(&crate::cmd::base64_decode(&data).unwrap()));
     s.execute("file.openBytes", &json!({"name": "x.ppt", "data": data})).unwrap();
     let doc = &s.doc().unwrap().doc;
     assert_eq!(doc.slides.len(), n);
@@ -8077,7 +8077,7 @@ fn unsupported_save_paths_are_refused_and_write_nothing() {
     let dir = std::env::temp_dir().join(format!("deckcraft-save-ext-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-    for name in ["a.pptm", "a.ppt", "a.pot", "a.potm", "a.pps", "a.ppsm", "a.odp", "a.xml", "a.svg", "a.bmp", "a"] {
+    for name in ["a.pptm", "a.potm", "a.ppsm", "a.odp", "a.xml", "a.svg", "a.bmp", "a"] {
         let mut s = Session::new();
         sample::open_sample(&mut s).unwrap();
         let path = dir.join(name).to_string_lossy().to_string();
