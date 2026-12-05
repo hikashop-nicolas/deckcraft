@@ -481,61 +481,7 @@ fn apply_ole_vml_previews(pkg: &mut craft_opc::LazyPackage, slide_path: &str, se
     }
 }
 
-/// A media Play that starts by itself is the file's way of saying the audio or video autoplays.
-fn autoplay_from_effects(pres: &mut Presentation) {
-    use deckcraft_model::{AnimClass, AnimStart};
-    for s in pres.slides.iter_mut() {
-        let ids: Vec<deckcraft_model::ShapeId> = s
-            .animations
-            .iter()
-            .filter(|a| a.class == AnimClass::Media && a.effect == "play" && a.start != AnimStart::OnClick && a.trigger.is_none())
-            .map(|a| a.shape)
-            .collect();
-        if ids.is_empty() {
-            continue;
-        }
-        let s = std::sync::Arc::make_mut(s);
-        for id in ids {
-            if let Some(sh) = deckcraft_model::find_shape_mut(&mut s.shapes, id)
-                && let ShapeKind::Media(m) = &mut sh.kind
-            {
-                m.autoplay = true;
-            }
-        }
-    }
-}
-
-/// Each autoplay audio or video with no media effect gets a Play that starts by itself (PowerPoint keeps autoplay as that effect).
-fn with_autoplay(p: &Presentation) -> std::borrow::Cow<'_, Presentation> {
-    use deckcraft_model::{AnimClass, AnimStart, Animation};
-    let mut out = std::borrow::Cow::Borrowed(p);
-    for (i, s) in p.slides.iter().enumerate() {
-        let mut auto = vec![];
-        deckcraft_model::walk(&s.shapes, &mut |sh, _| {
-            let ShapeKind::Media(m) = &sh.kind else { return };
-            let has = s.animations.iter().any(|a| a.shape == sh.id && a.class == AnimClass::Media);
-            if m.autoplay && !has {
-                auto.push(Animation {
-                    shape: sh.id,
-                    class: AnimClass::Media,
-                    effect: "play".into(),
-                    start: AnimStart::AfterPrevious,
-                    duration_ms: 1,
-                    ..Default::default()
-                });
-            }
-        });
-        if !auto.is_empty() {
-            let slide = std::sync::Arc::make_mut(&mut out.to_mut().slides[i]);
-            auto.append(&mut slide.animations);
-            slide.animations = auto;
-        }
-    }
-    out
-}
-
 fn post_import_timing(bytes: &[u8], pres: &mut Presentation) {
-    autoplay_from_effects(pres);
     let need_builds = has_unfolded_paragraph_builds(pres);
     let need_media = pres.slides.iter().any(|s| has_media_shapes(&s.shapes));
     let need_ole = pres.slides.iter().any(|s| has_unpreviewed_ole_shapes(&s.shapes));
@@ -1058,7 +1004,7 @@ fn patch_exported_slides(p: &Presentation, bytes: Vec<u8>) -> Result<Vec<u8>, Pp
 /// Write a `.pptx` package.
 pub fn export(p: &Presentation) -> Result<Vec<u8>, PptxError> {
     check_table_caps(p)?;
-    let bytes = craft_pptx::export(&convert::pres_to_craft(&with_autoplay(p)), &DeckDefaults)?;
+    let bytes = craft_pptx::export(&convert::pres_to_craft(p), &DeckDefaults)?;
     patch_exported_slides(p, bytes)
 }
 
@@ -1066,7 +1012,7 @@ pub fn export(p: &Presentation) -> Result<Vec<u8>, PptxError> {
 /// each).
 pub fn export_ppt(p: &Presentation) -> Result<(Vec<u8>, Vec<String>), PptxError> {
     check_table_caps(p)?;
-    craft_ppt_binary::export_report(&convert::pres_to_craft(&with_autoplay(p))).map_err(|e| PptxError::Write(e.to_string()))
+    craft_ppt_binary::export_report(&convert::pres_to_craft(p)).map_err(|e| PptxError::Write(e.to_string()))
 }
 
 /// Write a package for `ext`: `potx` (template) and `ppsx` (slide show) differ from `pptx` only in
@@ -1074,7 +1020,7 @@ pub fn export_ppt(p: &Presentation) -> Result<(Vec<u8>, Vec<String>), PptxError>
 pub fn export_as(p: &Presentation, ext: &str) -> Result<Vec<u8>, PptxError> {
     check_table_caps(p)?;
     let ext = ext.trim_start_matches('.').to_ascii_lowercase();
-    let bytes = craft_pptx::export_as(&convert::pres_to_craft(&with_autoplay(p)), &DeckDefaults, &ext)?;
+    let bytes = craft_pptx::export_as(&convert::pres_to_craft(p), &DeckDefaults, &ext)?;
     patch_exported_slides(p, bytes)
 }
 
