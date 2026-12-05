@@ -1529,6 +1529,32 @@ fn save_as_ppt_and_reopen() {
     assert!(text.contains("Saved as ppt 42"));
 }
 
+/// A styled table saved as .ppt keeps the style's look in its cells: the header stands out from
+/// the body, and the grid has borders.
+#[test]
+fn a_styled_table_saved_as_ppt_keeps_its_look() {
+    let mut s = Session::new();
+    s.execute("file.new", &json!({})).unwrap();
+    s.execute("insert.table", &json!({"rows": 3, "cols": 2, "data": [["Head", "Er"], ["a", "b"], ["c", "d"]]})).unwrap();
+    let r = s.execute("file.saveBytes", &json!({"format": "ppt"})).unwrap();
+    assert!(r["lost"].as_array().unwrap().is_empty(), "{}", r["lost"]);
+    s.execute("file.openBytes", &json!({"name": "x.ppt", "data": r["data"]})).unwrap();
+    let doc = &s.doc().unwrap().doc;
+    let t = doc.slides[0]
+        .shapes
+        .iter()
+        .find_map(|sh| match &sh.kind {
+            deckcraft_model::ShapeKind::Table(t) => Some(t),
+            _ => None,
+        })
+        .expect("a table");
+    let (head, body) = (t.cell(0, 0).unwrap(), t.cell(1, 0).unwrap());
+    assert!(head.fill.is_some() && body.fill.is_some());
+    assert_ne!(head.fill, body.fill);
+    assert!(head.borders.iter().any(|b| b.as_ref().is_some_and(|l| l.width.unwrap_or(0.0) > 0.0)));
+    assert_eq!(head.text.text(), "Head");
+}
+
 #[test]
 fn every_command_survives_empty_and_hostile_params() {
     let mut s = Session::new();

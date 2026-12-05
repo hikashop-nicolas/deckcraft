@@ -390,11 +390,45 @@ fn report_damage(s: &mut Session, damaged: &Damage) -> Result<()> {
     Ok(())
 }
 
+/// A `.ppt` file of `doc` and what it couldn't keep. Table styles are written into the cells
+/// first, since the format stores only each cell's own look.
+pub fn export_ppt(doc: &Presentation) -> Result<(Vec<u8>, Vec<String>)> {
+    let mut out = doc.clone();
+    for (i, slide) in doc.slides.iter().enumerate() {
+        if !slide.shapes.iter().any(has_styled_table) {
+            continue;
+        }
+        let Some(ctx) = deckcraft_model::resolve::Ctx::for_slide(doc, slide) else { continue };
+        let mut shapes = slide.shapes.clone();
+        shapes.iter_mut().for_each(|sh| bake_tables(&ctx, sh));
+        if let Some(s) = out.slides.get_mut(i) {
+            Arc::make_mut(s).shapes = shapes;
+        }
+    }
+    deckcraft_pptx::export_ppt(&out).map_err(|e| EngineError::Other(e.to_string()))
+}
+
+fn has_styled_table(sh: &Shape) -> bool {
+    match &sh.kind {
+        ShapeKind::Table(t) => t.style != "none" || t.background.is_some(),
+        ShapeKind::Group { children, .. } => children.iter().any(has_styled_table),
+        _ => false,
+    }
+}
+
+fn bake_tables(ctx: &deckcraft_model::resolve::Ctx, sh: &mut Shape) {
+    match &mut sh.kind {
+        ShapeKind::Table(t) => *t = deckcraft_render::table_bake_style(ctx, t),
+        ShapeKind::Group { children, .. } => children.iter_mut().for_each(|c| bake_tables(ctx, c)),
+        _ => {}
+    }
+}
+
 /// Encode the presentation in `format` (`deckcraft`, `pptx`, `potx`, `ppsx`, `ppt`, `outline`, `txt`, `pdf`, `gif`).
 pub fn save_bytes(doc: &Presentation, format: &str) -> Result<Vec<u8>> {
     match format {
         f @ ("pptx" | "potx" | "ppsx") => deckcraft_pptx::export_as(doc, f).map_err(|e| EngineError::Other(e.to_string())),
-        "ppt" => deckcraft_pptx::export_ppt(doc).map(|(b, _)| b).map_err(|e| EngineError::Other(e.to_string())),
+        "ppt" => export_ppt(doc).map(|(b, _)| b),
         "outline" => Ok(deckcraft_format::slides_to_outline(doc).into_bytes()),
         "txt" => Ok(outline_txt_bytes(&deckcraft_format::slides_to_outline(doc))),
         "rtf" => Ok(deckcraft_format::rtf::slides_to_rtf(doc).into_bytes()),
@@ -613,7 +647,7 @@ fn save_bytes_cmd(s: &mut Session, p: &Value) -> Result<Value> {
     let format = str_param(p, "format").unwrap_or("deckcraft");
     if format == "ppt" {
         // What a .ppt file couldn't keep, so the host can say so.
-        let (bytes, lost) = deckcraft_pptx::export_ppt(&s.doc()?.doc).map_err(|e| EngineError::Other(e.to_string()))?;
+        let (bytes, lost) = export_ppt(&s.doc()?.doc)?;
         return Ok(json!({"data": base64_encode(&bytes), "bytes": bytes.len(), "lost": lost}));
     }
     let bytes = save_bytes(&s.doc()?.doc, format)?;

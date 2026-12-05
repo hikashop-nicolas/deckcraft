@@ -2,7 +2,7 @@
 
 use deckcraft_color::{ColorTransform, Rgba, SchemeSlot};
 use deckcraft_model::resolve::Ctx;
-use deckcraft_model::style::{ColorRef, Fill};
+use deckcraft_model::style::{ColorRef, Fill, Line};
 use deckcraft_model::table::{Cell, Table, TableBorder, TablePart, TablePartStyle, TableStyleDef};
 use deckcraft_model::text::{Anchor, TextBody, TextDir};
 use deckcraft_model::{Presentation, Shape};
@@ -300,6 +300,47 @@ pub fn cell_body_with_def(rctx: &Ctx, def: Option<&TableStyleDef>, t: &Table, r:
         }
     }
     body
+}
+
+/// `t` with its style's look written into the cells (fill, borders, text colour, bold) and no
+/// style, for formats that store only the cells' own look.
+pub fn bake_style(ctx: &Ctx, t: &Table) -> Table {
+    let def = resolve_style(ctx, t);
+    let bg = t.background.clone().or_else(|| def.and_then(|d| d.background.as_ref()).and_then(|b| style_fill(ctx, b)).map(|p| p.0));
+    let mut out = t.clone();
+    for (r, row) in out.rows.iter_mut().enumerate() {
+        for (c, cell) in row.cells.iter_mut().enumerate() {
+            if cell.is_covered() {
+                continue;
+            }
+            let lk = look_with_def(ctx, def, t, r, c);
+            if cell.fill.is_none() {
+                cell.fill =
+                    lk.paint.map(|p| p.0).or_else(|| lk.fill.filter(|f| f.a > 0).map(|f| Fill::solid(ColorRef::rgb(f)))).or_else(|| bg.clone());
+            }
+            for (i, b) in cell.borders.iter_mut().enumerate() {
+                if b.is_none() {
+                    *b = Some(match lk.sides[i].or(lk.border) {
+                        Some((col, w)) if col.a > 0 && w > 0.0 => Line::solid(ColorRef::rgb(col), w),
+                        _ => Line::none(),
+                    });
+                }
+            }
+            for run in cell.text.paragraphs.iter_mut().flat_map(|p| p.runs.iter_mut()) {
+                if run.props.fill.is_none()
+                    && let Some(tc) = lk.text
+                {
+                    run.props.fill = Some(Fill::solid(ColorRef::rgb(tc)));
+                }
+                if lk.bold && run.props.bold.is_none() {
+                    run.props.bold = Some(true);
+                }
+            }
+        }
+    }
+    out.style = "none".into();
+    out.background = None;
+    out
 }
 
 /// Heights the rows are drawn at. A stored row height (`a:tr/@h`) is a minimum: the row grows so the
