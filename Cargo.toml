@@ -15,6 +15,8 @@ repository = "https://github.com/storytold/deckcraft"
 craft-opc = { git = "https://github.com/storytold/craft-libs", rev = "82ae5969349f2f70175011e01983eea32e4ae905", version = "0.1.0" }
 # Compound File Binary directory reads (password-protected deck detection).
 craft-cfb = { git = "https://github.com/storytold/craft-libs", rev = "82ae5969349f2f70175011e01983eea32e4ae905", version = "0.1.0" }
+# The PowerPoint 97-2003 writer (craft-libs ppt-binary).
+craft-ppt-binary = { git = "https://github.com/storytold/craft-libs", rev = "82ae5969349f2f70175011e01983eea32e4ae905", version = "0.1.0" }
 # Bounded XML reader and writer primitives.
 craft-xml = { git = "https://github.com/storytold/craft-libs", rev = "82ae5969349f2f70175011e01983eea32e4ae905", version = "0.1.0" }
 # DrawingML colours, themes, charts, tables and text (craft-libs#778, #792).
@@ -132,7 +134,80 @@ codegen-units = 16
 debug = 0
 
 [patch."https://github.com/storytold/craft-libs"]
-craft-metafile = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "311bbc21c23a7cda9a74add3f605ee3869007227" }
+# Our craft-libs carry (the pinned rev plus the metafile TIFF feature and the .ppt writer) until they merge.
+craft = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-appkit = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-atomic = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-audio = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-automation = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-behavior = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-browse = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-cfb = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-cloud-ui = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-cms = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-codepage = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-color-ui = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-control = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-control-protocol = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-deckcraft-format = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-dialogs = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-docpath = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-draw = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-drawingml = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-flags = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-font-catalog = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-font-manager = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-font-os-windows = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-font-store = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-fonts-build = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-gpu = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-host = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-i18n = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-imaging = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-keymap = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-layers = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-mcp-server = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-media = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-menu = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-metafile = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-mime = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-nightly = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-opc = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-pages = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-pdf = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-platform = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-ppt-binary = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-pptx = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-print = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-quit = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-review = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-rtf = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-settings = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-svg = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-table = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-text = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-theme = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-theme-editor = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-theme-store = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-time = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-timeline = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-tracked = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-ui = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-ui-canvas = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-ui-contract = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-ui-macros = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-ui-panels = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-ui-patterns = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-ui-shell = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-ui-widgets = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-update = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-video = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-web-api = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-web-host = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-win32 = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-window = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-xml = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
+craft-zip = { git = "https://github.com/hikashop-nicolas/craft-libs", rev = "bcdfdc601d8343d157410915751c4c814911e806" }
 
 [patch.crates-io]
 # BEGIN port-kit framework overrides

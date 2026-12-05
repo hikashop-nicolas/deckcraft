@@ -1062,6 +1062,13 @@ pub fn export(p: &Presentation) -> Result<Vec<u8>, PptxError> {
     patch_exported_slides(p, bytes)
 }
 
+/// Write `p` as a PowerPoint 97-2003 `.ppt` file, with what the format couldn't keep (one line
+/// each).
+pub fn export_ppt(p: &Presentation) -> Result<(Vec<u8>, Vec<String>), PptxError> {
+    check_table_caps(p)?;
+    craft_ppt_binary::export_report(&convert::pres_to_craft(&with_autoplay(p))).map_err(|e| PptxError::Write(e.to_string()))
+}
+
 /// Write a package for `ext`: `potx` (template) and `ppsx` (slide show) differ from `pptx` only in
 /// the main part's content type.
 pub fn export_as(p: &Presentation, ext: &str) -> Result<Vec<u8>, PptxError> {

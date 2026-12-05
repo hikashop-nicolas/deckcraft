@@ -1511,6 +1511,24 @@ fn save_and_reopen_native() {
     assert_eq!(s.documents().len(), 2);
 }
 
+/// A deck saved as .ppt opens again with its slides, text and notes, and the edit made before.
+#[test]
+fn save_as_ppt_and_reopen() {
+    let mut s = Session::new();
+    sample::open_sample(&mut s).unwrap();
+    s.execute("insert.textBox", &json!({"rect": [40, 40, 300, 60], "text": "Saved as ppt 42"})).unwrap();
+    let n = s.doc().unwrap().doc.slides.len();
+    let r = s.execute("file.saveBytes", &json!({"format": "ppt"})).unwrap();
+    assert!(r["lost"].is_array());
+    let data = r["data"].as_str().unwrap().to_string();
+    assert!(deckcraft_ppt::sniff(&crate::cmd::base64_decode(&data).unwrap()));
+    s.execute("file.openBytes", &json!({"name": "x.ppt", "data": data})).unwrap();
+    let doc = &s.doc().unwrap().doc;
+    assert_eq!(doc.slides.len(), n);
+    let text: String = doc.slides.iter().flat_map(|sl| sl.shapes.iter()).filter_map(|sh| sh.text.as_ref().map(|t| t.text())).collect();
+    assert!(text.contains("Saved as ppt 42"));
+}
+
 #[test]
 fn every_command_survives_empty_and_hostile_params() {
     let mut s = Session::new();
