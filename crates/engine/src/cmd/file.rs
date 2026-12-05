@@ -45,8 +45,8 @@ pub fn specs() -> Vec<CommandSpec> {
             always,
             format_caps
         ),
-        cmd!(query "file.saveBytes", "Save to Data", [], None, "{format?: deckcraft|pptx|ppt} → {data: base64, lost?: what a .ppt couldn't keep}", has_doc, save_bytes_cmd),
-        cmd!(noundo "file.export", "Export…", ["File"], None, "{path, format?: png|jpeg|pptx|deckcraft|outline|rtf|pdf|gif (else by path), slide?: index, all?: bool, scale?: px per pt, layout?: slides|notes|handouts (pdf), perPage?: 1|2|3|4|6|9, paper?: letter|a4|legal|a3 (pdf), orientation?: portrait|landscape (pdf), dpi?, slides?: [index]|range (\"1-3,5\"), includeHidden?, textLayer?, frame?, transparentBackground?: bool (png: leave the slide background out), width?: px 16-3840|small|medium|large|extraLarge (gif), secondsPerSlide?: 0.1-600 (gif; 5), loop?: bool (gif; true: forever)} → {path, bytes} or {files} (png, jpeg); gif adds frames, width, height, secondsPerSlide", has_doc, export),
+        cmd!(query "file.saveBytes", "Save to Data", [], None, "{format?: deckcraft|pptx|ppt|odp} → {data: base64, lost?: what a .ppt couldn't keep}", has_doc, save_bytes_cmd),
+        cmd!(noundo "file.export", "Export…", ["File"], None, "{path, format?: png|jpeg|pptx|odp|deckcraft|outline|rtf|pdf|gif (else by path), slide?: index, all?: bool, scale?: px per pt, layout?: slides|notes|handouts (pdf), perPage?: 1|2|3|4|6|9, paper?: letter|a4|legal|a3 (pdf), orientation?: portrait|landscape (pdf), dpi?, slides?: [index]|range (\"1-3,5\"), includeHidden?, textLayer?, frame?, transparentBackground?: bool (png: leave the slide background out), width?: px 16-3840|small|medium|large|extraLarge (gif), secondsPerSlide?: 0.1-600 (gif; 5), loop?: bool (gif; true: forever)} → {path, bytes} or {files} (png, jpeg); gif adds frames, width, height, secondsPerSlide", has_doc, export),
         cmd!(
             query "file.info",
             "Info",
@@ -472,6 +472,25 @@ pub fn save_bytes(doc: &Presentation, format: &str) -> Result<Vec<u8>> {
         "outline" => Ok(deckcraft_format::slides_to_outline(doc).into_bytes()),
         "txt" => Ok(outline_txt_bytes(&deckcraft_format::slides_to_outline(doc))),
         "rtf" => Ok(deckcraft_format::rtf::slides_to_rtf(doc).into_bytes()),
+        "odp" => {
+            // Table cells get their table style's look from the renderer.
+            let look = |p: &Presentation, sl: &deckcraft_model::Slide, t: &deckcraft_model::Table, r: usize, c: usize| {
+                let ctx = deckcraft_model::resolve::Ctx::for_slide(p, sl)?;
+                let l = deckcraft_render::table_cell_look(&ctx, t, r, c);
+                let side = |k: usize| l.sides[k].or(l.border);
+                Some(deckcraft_pptx::odp_write::CellLook { fill: l.fill, text: l.text, bold: l.bold, borders: [side(0), side(1), side(2), side(3)] })
+            };
+            // Charts (and objects we only keep) are drawn as pictures.
+            let picture = |p: &Presentation, sl: &deckcraft_model::Slide, sh: &deckcraft_model::Shape| {
+                let mut one = sl.clone();
+                let mut s = sh.clone();
+                s.xfrm = Some(deckcraft_model::resolve::Ctx::for_slide(p, sl).map(|c| deckcraft_model::resolve::xfrm(&c, sh)).unwrap_or_default());
+                one.shapes = vec![s];
+                deckcraft_render::render_shape_tight(p, &one, sh.id, 2.0).map(|img| img.to_png())
+            };
+            let hooks = deckcraft_pptx::odp_write::Hooks { cell_look: Some(&look), picture: Some(&picture) };
+            deckcraft_pptx::odp_write::export_odp_with(doc, hooks).map_err(|e| EngineError::Other(e.to_string()))
+        }
         "pdf" => deckcraft_pdf::export(doc, &Default::default()).map_err(|e| EngineError::Other(e.to_string())),
         "gif" => gif_bytes(doc, &Value::Null),
         "png" | "jpeg" | "jpg" => Err(EngineError::Other("saving a presentation as a single image isn't supported; use file.export".into())),
@@ -571,10 +590,10 @@ pub fn pdf_bytes(doc: &Presentation, p: &Value) -> Result<Vec<u8>> {
 
 /// The output extensions [`format_for_path`] maps to a writer of that format.
 pub const WRITABLE_EXTENSIONS: &[&str] =
-    &["deckcraft", "pptx", "potx", "ppsx", "ppt", "pps", "pot", "pdf", "png", "jpg", "jpeg", "gif", "txt", "md", "rtf"];
+    &["deckcraft", "pptx", "potx", "ppsx", "ppt", "pps", "pot", "odp", "pdf", "png", "jpg", "jpeg", "gif", "txt", "md", "rtf"];
 
 /// The format a file named `path` is written in, or `None` when its extension names no format
-/// DeckCraft writes (`.odp`, `.svg`, no extension …): [`format_for_path`] would save
+/// DeckCraft writes (`.svg`, no extension …): [`format_for_path`] would save
 /// those as native `.deckcraft` bytes under the wrong name.
 pub fn writable_format_for_path(path: &str) -> Option<&'static str> {
     let ext = std::path::Path::new(path).extension()?.to_str()?.to_ascii_lowercase();
@@ -585,7 +604,7 @@ pub fn writable_format_for_path(path: &str) -> Option<&'static str> {
 fn writable_format(path: &str) -> Result<&'static str> {
     writable_format_for_path(path).ok_or_else(|| {
         EngineError::Other(format!(
-            "{path}: DeckCraft cannot save this file type; save as .pptx, .potx, .ppsx, .deckcraft, .pdf, .png, .jpg/.jpeg, .gif, .txt, .md or .rtf"
+            "{path}: DeckCraft cannot save this file type; save as .pptx, .potx, .ppsx, .odp, .deckcraft, .pdf, .png, .jpg/.jpeg, .gif, .txt, .md or .rtf"
         ))
     })
 }
@@ -623,6 +642,8 @@ pub fn format_for_path(path: &str) -> &'static str {
         "ppsx"
     } else if l.ends_with(".ppt") || l.ends_with(".pps") || l.ends_with(".pot") {
         "ppt"
+    } else if l.ends_with(".odp") {
+        "odp"
     } else if l.ends_with(".png") {
         "png"
     } else if l.ends_with(".jpg") || l.ends_with(".jpeg") {
@@ -828,7 +849,7 @@ fn export(s: &mut Session, p: &Value) -> Result<Value> {
                 "secondsPerSlide": f64::from(out.delay_cs) / 100.0,
             }))
         }
-        "pptx" | "potx" | "ppsx" | "ppt" | "deckcraft" | "outline" | "txt" | "rtf" => {
+        "pptx" | "potx" | "ppsx" | "ppt" | "odp" | "deckcraft" | "outline" | "txt" | "rtf" => {
             let bytes = save_bytes(&st.doc, &format)?;
             write_file(&path, &bytes)?;
             Ok(json!({"path": path, "bytes": bytes.len()}))
