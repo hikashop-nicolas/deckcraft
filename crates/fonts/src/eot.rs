@@ -140,7 +140,7 @@ fn name(t: &Tables, id: u16) -> Vec<u8> {
     }
     let Some((_, len, off)) = best else { return Vec::new() };
     let Some(raw) = nm.get(strings + off..strings + off + len) else { return Vec::new() };
-    raw.chunks_exact(2).flat_map(|c| [c[1], c[0]]).take(0xFFFE).collect()
+    raw.as_chunks::<2>().0.iter().flat_map(|c| [c[1], c[0]]).take(0xFFFE).collect()
 }
 
 /// Wrap a TrueType or OpenType font as an EOT part, refusing faces whose license forbids

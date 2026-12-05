@@ -49,6 +49,12 @@ impl Rendered {
     }
 }
 
+impl Default for Deck {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 #[wasm_bindgen]
 impl Deck {
     #[wasm_bindgen(constructor)]
@@ -58,7 +64,8 @@ impl Deck {
 
     /// The ids and parameters of every command, one JSON array.
     pub fn commands(&self) -> String {
-        let list: Vec<Value> = self.session.commands().iter().map(|c| json!({"id": c.id, "label": c.label, "params": c.params, "shortcut": c.shortcut})).collect();
+        let list: Vec<Value> =
+            self.session.commands().iter().map(|c| json!({"id": c.id, "label": c.label, "params": c.params, "shortcut": c.shortcut})).collect();
         Value::Array(list).to_string()
     }
 
@@ -93,9 +100,9 @@ impl Deck {
         let img = match st.selection.target {
             deckcraft_engine::Target::Master { master } => deckcraft_render::render_layout(&st.doc, master, None, &opts),
             deckcraft_engine::Target::Layout { master, layout } => deckcraft_render::render_layout(&st.doc, master, Some(layout), &opts),
-            t @ (deckcraft_engine::Target::Handout | deckcraft_engine::Target::NotesMaster) => deckcraft_engine::master_page(&st.doc, t)
-                .map(|p| deckcraft_render::render_layout(&p, 0, None, &opts))
-                .unwrap_or_default(),
+            t @ (deckcraft_engine::Target::Handout | deckcraft_engine::Target::NotesMaster) => {
+                deckcraft_engine::master_page(&st.doc, t).map(|p| deckcraft_render::render_layout(&p, 0, None, &opts)).unwrap_or_default()
+            }
             _ => deckcraft_render::render_slide(&st.doc, index, &opts),
         };
         Ok(Rendered { width: img.width, height: img.height, rgba: img.to_straight() })
@@ -104,7 +111,12 @@ impl Deck {
     /// The masters and their layouts: `[{"name", "layouts": [{"name"}]}]`.
     pub fn masters(&self) -> Result<String, JsError> {
         let st = self.session.doc().map_err(js)?;
-        let v: Vec<Value> = st.doc.masters.iter().map(|m| json!({"name": m.name, "layouts": m.layouts.iter().map(|l| json!({"name": l.name})).collect::<Vec<_>>()})).collect();
+        let v: Vec<Value> = st
+            .doc
+            .masters
+            .iter()
+            .map(|m| json!({"name": m.name, "layouts": m.layouts.iter().map(|l| json!({"name": l.name})).collect::<Vec<_>>()}))
+            .collect();
         Ok(Value::Array(v).to_string())
     }
 
@@ -145,7 +157,13 @@ impl Deck {
         let list: Vec<Value> = serde_json::from_str(plays).unwrap_or_default();
         let plays: Vec<deckcraft_anim::TriggerPlay> = list
             .iter()
-            .filter_map(|p| Some(deckcraft_anim::TriggerPlay { trigger: deckcraft_model::ShapeId(p.get("trigger")?.as_u64()? as u32), step: p.get("step")?.as_u64()? as usize, t: p.get("t")?.as_f64()? }))
+            .filter_map(|p| {
+                Some(deckcraft_anim::TriggerPlay {
+                    trigger: deckcraft_model::ShapeId(p.get("trigger")?.as_u64()? as u32),
+                    step: p.get("step")?.as_u64()? as usize,
+                    t: p.get("t")?.as_f64()?,
+                })
+            })
             .collect();
         let stamps: Vec<deckcraft_anim::StepStamp> =
             plays.iter().enumerate().map(|(i, p)| deckcraft_anim::StepStamp { trigger: p.trigger, step: p.step, at: i as u64 }).collect();
@@ -182,7 +200,12 @@ impl Deck {
     pub fn transition_frame(&self, t: f64) -> Result<Rendered, JsError> {
         let cache = self.trans.borrow();
         let c = cache.as_ref().ok_or_else(|| JsError::new("no transition prepared"))?;
-        let img = deckcraft_render::composite_transition(c.old.as_ref(), &c.new, c.parts.as_ref(), &deckcraft_render::transition_frame(&c.kind, &c.option, t.clamp(0.0, 1.0), c.aspect));
+        let img = deckcraft_render::composite_transition(
+            c.old.as_ref(),
+            &c.new,
+            c.parts.as_ref(),
+            &deckcraft_render::transition_frame(&c.kind, &c.option, t.clamp(0.0, 1.0), c.aspect),
+        );
         Ok(Rendered { width: img.width, height: img.height, rgba: img.to_straight() })
     }
 
@@ -222,19 +245,39 @@ impl Deck {
                 _ => l.source,
             };
             let slot = match (src, c.parts.as_ref()) {
-                (Source::Old, _) => if c.old.is_some() { 0.0 } else { 6.0 },
+                (Source::Old, _) => {
+                    if c.old.is_some() {
+                        0.0
+                    } else {
+                        6.0
+                    }
+                }
                 (Source::New, _) => 1.0,
                 (Source::Black, _) => 6.0,
                 (Source::White, _) => 7.0,
-                (Source::OldBack, Some(p)) => if p.old_back.is_some() { 2.0 } else { 6.0 },
+                (Source::OldBack, Some(p)) => {
+                    if p.old_back.is_some() {
+                        2.0
+                    } else {
+                        6.0
+                    }
+                }
                 (Source::NewBack, Some(_)) => 3.0,
-                (Source::OldContent, Some(p)) => if p.old_content.is_some() { 4.0 } else { continue },
+                (Source::OldContent, Some(p)) => {
+                    if p.old_content.is_some() {
+                        4.0
+                    } else {
+                        continue;
+                    }
+                }
                 (Source::NewContent, Some(_)) => 5.0,
                 (_, None) => continue,
             };
             let (verts, tris) = deckcraft_anim::layer_mesh(&l);
             for tri in tris {
-                let (Some(a), Some(b), Some(d)) = (verts.get(tri[0] as usize), verts.get(tri[1] as usize), verts.get(tri[2] as usize)) else { continue };
+                let (Some(a), Some(b), Some(d)) = (verts.get(tri[0] as usize), verts.get(tri[1] as usize), verts.get(tri[2] as usize)) else {
+                    continue;
+                };
                 out.push(slot);
                 for v in [a, b, d] {
                     let al = if v.a.is_finite() { v.a.clamp(0.0, 1.0) } else { 0.0 };
@@ -264,7 +307,12 @@ impl Deck {
         let old = prev.map(|i| deckcraft_render::render_slide(&st.doc, i, &plain));
         let parts = deckcraft_render::uses_slide_parts(&kind, &option).then(|| deckcraft_render::SlideParts::render(&st.doc, prev, index, &plain));
         let aspect = st.doc.slide_size.width / st.doc.slide_size.height.max(1.0);
-        let img = deckcraft_render::composite_transition(old.as_ref(), &new, parts.as_ref(), &deckcraft_render::transition_frame(&kind, &option, t, aspect));
+        let img = deckcraft_render::composite_transition(
+            old.as_ref(),
+            &new,
+            parts.as_ref(),
+            &deckcraft_render::transition_frame(&kind, &option, t, aspect),
+        );
         Ok(Rendered { width: img.width, height: img.height, rgba: img.to_straight() })
     }
 
@@ -311,8 +359,14 @@ impl Deck {
     }
 }
 
-
-fn shape_state(tl: &deckcraft_anim::Timeline, id: deckcraft_model::ShapeId, step: usize, t: f64, plays: &[deckcraft_anim::TriggerPlay], stamps: &[deckcraft_anim::StepStamp]) -> deckcraft_render::ShapeState {
+fn shape_state(
+    tl: &deckcraft_anim::Timeline,
+    id: deckcraft_model::ShapeId,
+    step: usize,
+    t: f64,
+    plays: &[deckcraft_anim::TriggerPlay],
+    stamps: &[deckcraft_anim::StepStamp],
+) -> deckcraft_render::ShapeState {
     let a = tl.state_ordered(id, None, step, t, plays, stamps);
     deckcraft_render::ShapeState {
         visible: a.visible,

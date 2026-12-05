@@ -5,7 +5,7 @@
 use deckcraft_fonts::{EmbedError, Embedding};
 use deckcraft_model::{EmbeddedFont, MediaId};
 
-use super::*;
+use super::{Result, Session, Value, bad, base64_decode, json, str_param};
 
 /// The four face slots: parameter name and setter.
 const SLOTS: [&str; 4] = ["regular", "bold", "italic", "boldItalic"];
