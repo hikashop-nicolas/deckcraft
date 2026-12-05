@@ -399,10 +399,8 @@ fn report_damage(s: &mut Session, damaged: &Damage) -> Result<()> {
     Ok(())
 }
 
-/// Commands whose result a .ppt file can't keep: charts, media, icons (freeforms), links and
-/// click actions (zooms and action buttons are links).
-const PPT_UNKEPT_COMMANDS: &[&str] =
-    &["insert.chart", "insert.video", "insert.audio", "insert.media", "insert.icon", "insert.hyperlink", "insert.actionButton", "insert.zoom"];
+/// Commands whose result a .ppt file can't keep: charts, media, icons (freeforms) and zooms.
+const PPT_UNKEPT_COMMANDS: &[&str] = &["insert.chart", "insert.video", "insert.audio", "insert.media", "insert.icon", "insert.zoom"];
 
 /// What a save format can keep, so a host offers only that. A `null` list means no limit;
 /// content already in the document is still named by the save's loss report.
@@ -410,7 +408,7 @@ fn format_caps(_s: &mut Session, p: &Value) -> Result<Value> {
     let asked = str_param(p, "format").unwrap_or("pptx");
     let format = format_for_path(&format!("x.{asked}"));
     if format != "ppt" {
-        return Ok(json!({"format": asked, "transitions": null, "animations": null, "presets": null, "commands": []}));
+        return Ok(json!({"format": asked, "transitions": null, "transitionDurations": null, "animations": null, "presets": null, "commands": []}));
     }
     let transitions: Vec<Value> = deckcraft_model::anim::TRANSITIONS
         .iter()
@@ -422,7 +420,11 @@ fn format_caps(_s: &mut Session, p: &Value) -> Result<Value> {
         .collect();
     let presets: Vec<&str> = deckcraft_geom::preset::CATALOG.iter().map(|i| i.name).filter(|n| craft_ppt_binary::writable_preset(n)).collect();
     // The .ppt writer keeps no animations yet.
-    Ok(json!({"format": format, "transitions": transitions, "animations": [], "presets": presets, "commands": PPT_UNKEPT_COMMANDS}))
+    // A .ppt transition plays at one of three speeds (ms); other lengths go to the nearest.
+    let durations = [250, 500, 750];
+    Ok(
+        json!({"format": format, "transitions": transitions, "transitionDurations": durations, "animations": [], "presets": presets, "commands": PPT_UNKEPT_COMMANDS}),
+    )
 }
 
 /// A `.ppt` file of `doc` and what it couldn't keep. Table styles are written into the cells

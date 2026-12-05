@@ -1570,7 +1570,7 @@ fn ppt_format_caps_offer_only_what_a_ppt_keeps() {
     assert_eq!(lost(&mut s), 0);
     for t in caps["transitions"].as_array().unwrap() {
         for o in t["options"].as_array().unwrap() {
-            s.execute("transition.set", &json!({"kind": t["id"], "option": o})).unwrap();
+            s.execute("transition.set", &json!({"kind": t["id"], "option": o, "duration": caps["transitionDurations"][0]})).unwrap();
             assert_eq!(lost(&mut s), 0, "{t} {o}");
         }
     }
