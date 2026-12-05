@@ -433,8 +433,8 @@ fn format_caps(_s: &mut Session, p: &Value) -> Result<Value> {
     Ok(json!({"format": format, "transitions": transitions, "animations": [], "presets": presets, "commands": PPT_UNKEPT_COMMANDS}))
 }
 
-/// Commands whose result an OpenDocument file can't keep: click actions on shapes.
-const ODP_UNKEPT_COMMANDS: &[&str] = &["insert.actionButton", "insert.zoom"];
+/// Commands whose result an OpenDocument file can't keep: zooms (live slide thumbnails).
+const ODP_UNKEPT_COMMANDS: &[&str] = &["insert.zoom"];
 
 /// What an OpenDocument presentation keeps: the transitions, options and effects ODF names; every
 /// preset shape (ODF draws the rest from their geometry).

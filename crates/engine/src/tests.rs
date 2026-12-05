@@ -1614,6 +1614,15 @@ fn odp_format_caps_offer_only_what_an_odp_keeps() {
         }
         s.execute("animation.add", &params).unwrap();
     }
+    // Action buttons, a shape-triggered effect, a word-by-word build and a transition sound.
+    assert_eq!(caps["commands"], json!(["insert.zoom"]));
+    let mut button = json!(null);
+    for kind in ["back", "forward", "beginning", "end", "home", "return", "help"] {
+        button = s.execute("insert.actionButton", &json!({"kind": kind})).unwrap()["id"].clone();
+    }
+    s.execute("animation.timing", &json!({"index": 0, "trigger": button})).unwrap();
+    s.execute("animation.options", &json!({"index": 1, "textBuild": "byWord"})).unwrap();
+    s.execute("transition.sound", &json!({"builtin": "chime", "loop": true})).unwrap();
     assert!(lost(&mut s).is_empty(), "{:?}", lost(&mut s));
     assert!(!caps["transitions"].as_array().unwrap().iter().any(|t| t["id"] == "morph"));
     s.execute("transition.set", &json!({"kind": "morph"})).unwrap();
