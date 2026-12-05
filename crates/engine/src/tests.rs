@@ -1402,7 +1402,8 @@ fn writable_format_for_path_rejects_formats_deckcraft_does_not_write() {
     assert_eq!(f("a.txt"), Some("txt"));
     assert_eq!(f("a.md"), Some("outline"));
     assert_eq!(f("a.gif"), Some("gif"));
-    for path in ["a.odp", "a.bmp", "a.svg", "a.outline", "a", "dir.v2/a"] {
+    assert_eq!(f("a.odp"), Some("odp"));
+    for path in ["a.bmp", "a.svg", "a.outline", "a", "dir.v2/a"] {
         assert_eq!(f(path), None, "{path}");
     }
 }
@@ -1581,6 +1582,51 @@ fn ppt_format_caps_offer_only_what_a_ppt_keeps() {
     assert!(caps["commands"].as_array().unwrap().iter().any(|c| c == "insert.chart"));
     // A format with no limits says so.
     assert!(s.execute("file.formatCaps", &json!({"format": "pptx"})).unwrap()["transitions"].is_null());
+}
+
+/// What `file.formatCaps` offers for OpenDocument saves keeps, and what it leaves out is lost.
+#[test]
+fn odp_format_caps_offer_only_what_an_odp_keeps() {
+    let mut s = Session::new();
+    s.execute("file.new", &json!({})).unwrap();
+    let caps = s.execute("file.formatCaps", &json!({"format": "odp"})).unwrap();
+    let lost = |s: &mut Session| s.execute("file.saveBytes", &json!({"format": "odp"})).unwrap()["lost"].as_array().unwrap().clone();
+    for t in caps["transitions"].as_array().unwrap() {
+        let options = t["options"].as_array().unwrap();
+        for o in options.iter().cloned().chain(options.is_empty().then(|| json!(""))) {
+            s.execute("transition.set", &json!({"kind": t["id"], "option": o})).unwrap();
+            assert!(lost(&mut s).is_empty(), "{t} {o}");
+        }
+    }
+    let id = s.execute("insert.textBox", &json!({"rect": [10, 10, 200, 50], "text": "Moves"})).unwrap()["id"].clone();
+    for e in caps["animations"].as_array().unwrap() {
+        use deckcraft_model::anim::{ANIMATIONS, AnimClass};
+        let a = ANIMATIONS.iter().find(|a| a.0 == e.as_str().unwrap()).unwrap();
+        let (class, path) = match a.2 {
+            AnimClass::Path => ("path", json!([[0, 0], [50, 20]])),
+            AnimClass::Emphasis => ("emphasis", json!(null)),
+            AnimClass::Exit => ("exit", json!(null)),
+            _ => ("entrance", json!(null)),
+        };
+        let mut params = json!({"effect": e, "class": class, "ids": [id]});
+        if !path.is_null() {
+            params["path"] = path;
+        }
+        s.execute("animation.add", &params).unwrap();
+    }
+    // Action buttons, a shape-triggered effect, a word-by-word build and a transition sound.
+    assert_eq!(caps["commands"], json!(["insert.zoom"]));
+    let mut button = json!(null);
+    for kind in ["back", "forward", "beginning", "end", "home", "return", "help"] {
+        button = s.execute("insert.actionButton", &json!({"kind": kind})).unwrap()["id"].clone();
+    }
+    s.execute("animation.timing", &json!({"index": 0, "trigger": button})).unwrap();
+    s.execute("animation.options", &json!({"index": 1, "textBuild": "byWord"})).unwrap();
+    s.execute("transition.sound", &json!({"builtin": "chime", "loop": true})).unwrap();
+    assert!(lost(&mut s).is_empty(), "{:?}", lost(&mut s));
+    assert!(!caps["transitions"].as_array().unwrap().iter().any(|t| t["id"] == "morph"));
+    s.execute("transition.set", &json!({"kind": "morph"})).unwrap();
+    assert!(!lost(&mut s).is_empty());
 }
 
 #[test]
@@ -8131,7 +8177,7 @@ fn unsupported_save_paths_are_refused_and_write_nothing() {
     let dir = std::env::temp_dir().join(format!("deckcraft-save-ext-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-    for name in ["a.pptm", "a.potm", "a.ppsm", "a.odp", "a.xml", "a.svg", "a.bmp", "a"] {
+    for name in ["a.pptm", "a.potm", "a.ppsm", "a.xml", "a.svg", "a.bmp", "a"] {
         let mut s = Session::new();
         sample::open_sample(&mut s).unwrap();
         let path = dir.join(name).to_string_lossy().to_string();
@@ -8176,7 +8222,7 @@ fn unsupported_extensionless_save_is_refused_even_with_an_explicit_format() {
 fn save_bytes_rejects_an_unknown_format() {
     let mut s = Session::new();
     sample::open_sample(&mut s).unwrap();
-    let err = s.execute("file.saveBytes", &json!({"format": "odp"})).unwrap_err();
+    let err = s.execute("file.saveBytes", &json!({"format": "svg"})).unwrap_err();
     assert!(err.to_string().contains("unknown save format"), "{err}");
     assert!(s.execute("file.saveBytes", &json!({"format": "deckcraft"})).is_ok());
 }
@@ -8567,4 +8613,69 @@ fn smartart_colors_layout_and_style_answer_the_regenerated_ids() {
         let kids: Vec<u32> = children.iter().map(|c| c.id.0).collect();
         assert_eq!(a["ids"], json!(kids), "{cmd}: {a}");
     }
+}
+
+#[test]
+fn odp_save_names_what_it_cannot_keep() {
+    let mut s = session();
+    s.execute("shape.insert", &json!({"preset": "rect", "rect": [100, 100, 200, 80]})).unwrap();
+    s.execute("animation.set", &json!({"effect": "fly", "class": "entrance"})).unwrap();
+    s.execute("transition.set", &json!({"kind": "fade"})).unwrap();
+    let lost = |s: &mut Session| s.execute("file.saveBytes", &json!({"format": "odp"})).unwrap()["lost"].as_array().cloned().unwrap();
+    assert_eq!(lost(&mut s), Vec::<Value>::new());
+    s.execute("transition.set", &json!({"kind": "vortex", "option": "r"})).unwrap();
+    assert_eq!(lost(&mut s).len(), 1, "an option the format drops");
+    s.execute("transition.set", &json!({"kind": "morph"})).unwrap();
+    assert_eq!(lost(&mut s).len(), 1, "a transition the format lacks");
+}
+
+#[test]
+fn exports_odp_with_text_shapes_pictures_and_notes() {
+    let mut s = session();
+    s.execute("slide.fromOutline", &json!({"text": "Quarterly review\n\tRevenue up 12%\n\t\tEurope led\n\tHiring on track\n"})).unwrap();
+    s.execute("shape.insert", &json!({"preset": "rightArrow", "rect": [500, 300, 200, 80], "text": "Next"})).unwrap();
+    s.execute("shape.fill", &json!({"color": "#2e6fd8"})).unwrap();
+    s.execute("arrange.rotate", &json!({"angle": 30})).ok();
+    s.execute("shape.insert", &json!({"preset": "ellipse", "rect": [100, 380, 120, 80]})).unwrap();
+    let png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
+    s.execute("insert.picture", &json!({"data": png, "name": "dot.png", "rect": [700, 40, 100, 100]})).unwrap();
+    s.execute("picture.crop", &json!({"left": 0.25, "right": 0.25})).unwrap();
+    s.execute("slide.notes", &json!({"text": "Mention the Berlin office"})).unwrap();
+    s.execute("transition.set", &json!({"kind": "push", "option": "l", "duration": 700})).unwrap();
+    s.execute("shape.insert", &json!({"preset": "roundRect", "rect": [250, 380, 200, 90]})).unwrap();
+    s.execute("shape.fill", &json!({"gradient": {"stops": [[0, "#ff0000"], [1, "#0000ff"]], "angle": 90}})).unwrap();
+    s.execute("shape.line", &json!({"width": 3, "color": "#000000", "dash": "dash"})).unwrap();
+    s.execute("insert.table", &json!({"rows": 3, "cols": 3, "rect": [40, 40, 400, 120]})).unwrap();
+    s.execute("insert.chart", &json!({"type": "bar", "rect": [480, 180, 220, 110]})).unwrap();
+    s.execute("shape.insert", &json!({"preset": "rect", "rect": [740, 380, 120, 80]})).unwrap();
+    s.execute("shape.fill", &json!({"pattern": {"preset": "dnDiag", "fg": "#000000", "bg": "#ffff00"}})).unwrap();
+    s.execute("animation.set", &json!({"effect": "fade", "class": "entrance"})).unwrap();
+    let dir = std::env::temp_dir().join(format!("deckcraft-odp-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = std::env::var("ODP_OUT").map(std::path::PathBuf::from).unwrap_or_else(|_| dir.join("deck.odp"));
+    s.execute("file.export", &json!({"path": path.to_string_lossy()})).unwrap();
+    let bytes = std::fs::read(&path).unwrap();
+    assert_eq!(&bytes[30..38], b"mimetype");
+    let text = String::from_utf8_lossy(&bytes);
+    assert!(text.contains("application/vnd.oasis.opendocument.presentation"));
+    let mut z = zip::ZipArchive::new(std::io::Cursor::new(&bytes)).unwrap();
+    let mut read = |name: &str| {
+        let mut out = String::new();
+        std::io::Read::read_to_string(&mut z.by_name(name).unwrap(), &mut out).unwrap();
+        out
+    };
+    let content = read("content.xml");
+    let styles = read("styles.xml");
+    assert!(content.contains("<table:table>") && content.matches("<table:table-cell ").count() == 9, "a 3×3 table");
+    // Named as LibreOffice names a push to the left.
+    assert!(content.contains("smil:type=\"pushWipe\"") && content.contains("smil:subtype=\"fromLeft\""));
+    assert!(content.contains("fo:clip=\"rect(") && content.contains("draw:fill=\"gradient\"") && content.contains("draw:stroke=\"dash\""));
+    assert!(styles.contains("<draw:gradient ") && styles.contains("draw:start-color=\"#ff0000\"") && styles.contains("<draw:stroke-dash "));
+    assert!(
+        content.contains("<draw:object xlink:href=\"./Object 1\"") && content.contains("ObjectReplacements/Object 1"),
+        "a chart object, and its picture"
+    );
+    assert!(styles.contains("<draw:hatch ") && content.contains("draw:fill=\"hatch\""));
+    assert!(content.contains("presentation:preset-id=\"ooo-entrance-fade-in\"") && content.contains("smil:targetElement=\"shape"));
+    let _ = std::fs::remove_dir_all(&dir);
 }

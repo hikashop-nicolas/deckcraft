@@ -117,6 +117,17 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "320119579fcad9c21884f5c4861d16174d0e06250625266f50fe6898340abefa"
 
 [[package]]
+name = "aes"
+version = "0.9.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "fc0fc36d7440d015b45468ba08a21e80e056ebbd014c611c6298bb7503e04bd1"
+dependencies = [
+ "cipher",
+ "cpubits",
+ "cpufeatures 0.3.1",
+]
+
+[[package]]
 name = "ahash"
 version = "0.8.12"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -934,6 +945,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "cipher"
+version = "0.5.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e8cf2a2c93cd704877c0858356ed03480ff301ee950b43f1cbe4573b088bfa6c"
+dependencies = [
+ "crypto-common 0.2.2",
+ "inout",
+]
+
+[[package]]
 name = "clang-sys"
 version = "1.9.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -961,6 +982,12 @@ checksum = "c0f78a02292a74a88ac736019ab962ece0bc380e3f977bf72e376c5d78ff0678"
 dependencies = [
  "cc",
 ]
+
+[[package]]
+name = "cmov"
+version = "0.5.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0c9ea0ac24bc397ab3c98583a3c9ba74fa56b09a4449bbe172b9b1ddb016027a"
 
 [[package]]
 name = "cmpv2"
@@ -1174,6 +1201,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "cpubits"
+version = "0.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "15b85f9c39137c3a891689859392b1bd49812121d0d61c9caf00d46ed5ce06ae"
+
+[[package]]
 name = "cpufeatures"
 version = "0.2.17"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1194,7 +1227,7 @@ dependencies = [
 [[package]]
 name = "craft"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 dependencies = [
  "craft-automation",
  "craft-behavior",
@@ -1246,7 +1279,7 @@ dependencies = [
 [[package]]
 name = "craft-appkit"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 dependencies = [
  "block2 0.6.2",
  "objc2 0.6.5",
@@ -1258,7 +1291,7 @@ dependencies = [
 [[package]]
 name = "craft-atomic"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 dependencies = [
  "rustix 1.1.6",
 ]
@@ -1266,7 +1299,7 @@ dependencies = [
 [[package]]
 name = "craft-audio"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 dependencies = [
  "craft-media",
  "thiserror 2.0.21",
@@ -1275,7 +1308,7 @@ dependencies = [
 [[package]]
 name = "craft-automation"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 dependencies = [
  "base64 0.23.1",
  "craft-behavior",
@@ -1287,12 +1320,12 @@ dependencies = [
  "craft-ui",
  "egui",
  "getrandom 0.3.4",
- "hmac",
+ "hmac 0.12.1",
  "log",
  "png 0.17.16",
  "serde",
  "serde_json",
- "sha2",
+ "sha2 0.10.9",
  "thiserror 2.0.21",
  "web-time",
 ]
@@ -1300,7 +1333,7 @@ dependencies = [
 [[package]]
 name = "craft-behavior"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 dependencies = [
  "accesskit",
  "bitflags 2.13.2",
@@ -1318,7 +1351,7 @@ dependencies = [
 [[package]]
 name = "craft-browse"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 dependencies = [
  "craft-behavior",
  "craft-docpath",
@@ -1336,12 +1369,12 @@ dependencies = [
 [[package]]
 name = "craft-cfb"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 
 [[package]]
 name = "craft-cloud-ui"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 dependencies = [
  "egui",
 ]
@@ -1349,7 +1382,7 @@ dependencies = [
 [[package]]
 name = "craft-cms"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 dependencies = [
  "md-5",
  "rayon",
@@ -1358,12 +1391,12 @@ dependencies = [
 [[package]]
 name = "craft-codepage"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 
 [[package]]
 name = "craft-color-ui"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 dependencies = [
  "craft-behavior",
  "craft-cms",
@@ -1384,7 +1417,7 @@ dependencies = [
 [[package]]
 name = "craft-control"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 dependencies = [
  "craft-ai-agents",
  "craft-atomic",
@@ -1400,7 +1433,7 @@ dependencies = [
 [[package]]
 name = "craft-control-protocol"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 dependencies = [
  "getrandom 0.3.4",
  "serde_json",
@@ -1410,7 +1443,7 @@ dependencies = [
 [[package]]
 name = "craft-deckcraft-format"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 dependencies = [
  "craft-zip",
  "serde",
@@ -1422,7 +1455,7 @@ dependencies = [
 [[package]]
 name = "craft-dialogs"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 dependencies = [
  "block2 0.6.2",
  "craft-appkit",
@@ -1448,7 +1481,7 @@ dependencies = [
 [[package]]
 name = "craft-docpath"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 dependencies = [
  "serde",
 ]
@@ -1456,7 +1489,7 @@ dependencies = [
 [[package]]
 name = "craft-draw"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 dependencies = [
  "craft-behavior",
  "craft-color-ui",
@@ -1475,7 +1508,7 @@ dependencies = [
 [[package]]
 name = "craft-drawingml"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 dependencies = [
  "chrono",
  "craft-xml",
@@ -1487,7 +1520,7 @@ dependencies = [
 [[package]]
 name = "craft-flags"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 dependencies = [
  "craft-atomic",
  "dirs",
@@ -1497,7 +1530,7 @@ dependencies = [
 [[package]]
 name = "craft-font-catalog"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 dependencies = [
  "fontique",
  "harfrust 0.13.3",
@@ -1512,7 +1545,7 @@ dependencies = [
 [[package]]
 name = "craft-font-manager"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 dependencies = [
  "craft-behavior",
  "craft-font-catalog",
@@ -1532,7 +1565,7 @@ dependencies = [
 [[package]]
 name = "craft-font-os-windows"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 dependencies = [
  "windows-registry",
  "windows-sys 0.61.2",
@@ -1541,7 +1574,7 @@ dependencies = [
 [[package]]
 name = "craft-font-store"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 dependencies = [
  "cap-primitives",
  "craft-atomic",
@@ -1552,7 +1585,7 @@ dependencies = [
  "ruzstd",
  "serde",
  "serde_json",
- "sha2",
+ "sha2 0.10.9",
  "skrifa 0.47.0",
  "tar",
  "thiserror 2.0.21",
@@ -1564,12 +1597,12 @@ dependencies = [
 [[package]]
 name = "craft-fonts-build"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 
 [[package]]
 name = "craft-gpu"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 dependencies = [
  "egui-wgpu",
  "log",
@@ -1581,7 +1614,7 @@ dependencies = [
 [[package]]
 name = "craft-host"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 dependencies = [
  "bitflags 2.13.2",
  "craft-i18n",
@@ -1594,7 +1627,7 @@ dependencies = [
 [[package]]
 name = "craft-i18n"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 dependencies = [
  "brotli",
  "brotli-decompressor",
@@ -1624,7 +1657,7 @@ dependencies = [
 [[package]]
 name = "craft-imaging"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 dependencies = [
  "craft-behavior",
  "craft-color-ui",
@@ -1642,7 +1675,7 @@ dependencies = [
 [[package]]
 name = "craft-keymap"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 dependencies = [
  "craft-host",
  "craft-i18n",
@@ -1657,7 +1690,7 @@ dependencies = [
 [[package]]
 name = "craft-layers"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 dependencies = [
  "craft-behavior",
  "craft-i18n",
@@ -1671,7 +1704,7 @@ dependencies = [
 [[package]]
 name = "craft-mcp-server"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 dependencies = [
  "serde_json",
 ]
@@ -1679,7 +1712,7 @@ dependencies = [
 [[package]]
 name = "craft-media"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 dependencies = [
  "thiserror 2.0.21",
 ]
@@ -1687,7 +1720,7 @@ dependencies = [
 [[package]]
 name = "craft-menu"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 dependencies = [
  "craft-behavior",
  "craft-host",
@@ -1705,7 +1738,7 @@ dependencies = [
 [[package]]
 name = "craft-metafile"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 dependencies = [
  "encoding_rs",
  "image",
@@ -1716,7 +1749,7 @@ dependencies = [
 [[package]]
 name = "craft-mime"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 dependencies = [
  "chrono",
  "craft-codepage",
@@ -1726,16 +1759,34 @@ dependencies = [
 [[package]]
 name = "craft-nightly"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 dependencies = [
  "uds_windows",
  "winsafe",
 ]
 
 [[package]]
+name = "craft-odf"
+version = "0.1.0"
+source = "git+https://github.com/storytold/craft-libs?rev=82ae5969349f2f70175011e01983eea32e4ae905#82ae5969349f2f70175011e01983eea32e4ae905"
+dependencies = [
+ "aes",
+ "base64 0.23.1",
+ "craft-xml",
+ "craft-zip",
+ "flate2",
+ "getrandom 0.3.4",
+ "hmac 0.13.0",
+ "sha1 0.11.0",
+ "sha2 0.11.3",
+ "thiserror 2.0.21",
+ "zeroize",
+]
+
+[[package]]
 name = "craft-opc"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 dependencies = [
  "craft-xml",
  "craft-zip",
@@ -1746,7 +1797,7 @@ dependencies = [
 [[package]]
 name = "craft-pages"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 dependencies = [
  "craft-behavior",
  "craft-keymap",
@@ -1762,7 +1813,7 @@ dependencies = [
 [[package]]
 name = "craft-pdf"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 dependencies = [
  "krilla",
  "serde",
@@ -1772,7 +1823,7 @@ dependencies = [
 [[package]]
 name = "craft-platform"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 dependencies = [
  "arboard",
  "async-channel",
@@ -1810,8 +1861,9 @@ dependencies = [
 [[package]]
 name = "craft-ppt-binary"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 dependencies = [
+ "chrono",
  "craft-cfb",
  "craft-codepage",
  "craft-drawingml",
@@ -1825,7 +1877,7 @@ dependencies = [
 [[package]]
 name = "craft-pptx"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 dependencies = [
  "craft-drawingml",
  "craft-opc",
@@ -1840,7 +1892,7 @@ dependencies = [
 [[package]]
 name = "craft-print"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 dependencies = [
  "craft-behavior",
  "craft-host",
@@ -1864,7 +1916,7 @@ dependencies = [
 [[package]]
 name = "craft-quit"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 dependencies = [
  "dispatch2",
  "egui",
@@ -1877,7 +1929,7 @@ dependencies = [
 [[package]]
 name = "craft-review"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 dependencies = [
  "base64 0.23.1",
  "craft-behavior",
@@ -1896,7 +1948,7 @@ dependencies = [
 [[package]]
 name = "craft-rtf"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 dependencies = [
  "craft-codepage",
  "encoding_rs",
@@ -1905,7 +1957,7 @@ dependencies = [
 [[package]]
 name = "craft-settings"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 dependencies = [
  "craft-atomic",
  "craft-host",
@@ -1922,7 +1974,7 @@ dependencies = [
 [[package]]
 name = "craft-svg"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 dependencies = [
  "craft-xml",
  "flate2",
@@ -1939,7 +1991,7 @@ dependencies = [
 [[package]]
 name = "craft-table"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 dependencies = [
  "craft-behavior",
  "craft-keymap",
@@ -1951,7 +2003,7 @@ dependencies = [
 [[package]]
 name = "craft-text"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 dependencies = [
  "craft-behavior",
  "craft-host",
@@ -1975,7 +2027,7 @@ dependencies = [
 [[package]]
 name = "craft-theme"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 dependencies = [
  "bitflags 2.13.2",
  "craft-tracked",
@@ -1990,7 +2042,7 @@ dependencies = [
 [[package]]
 name = "craft-theme-editor"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 dependencies = [
  "craft-behavior",
  "craft-theme",
@@ -2001,7 +2053,7 @@ dependencies = [
 [[package]]
 name = "craft-theme-store"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 dependencies = [
  "craft-atomic",
  "craft-behavior",
@@ -2016,7 +2068,7 @@ dependencies = [
 [[package]]
 name = "craft-time"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 dependencies = [
  "serde",
  "thiserror 2.0.21",
@@ -2025,7 +2077,7 @@ dependencies = [
 [[package]]
 name = "craft-timeline"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 dependencies = [
  "craft-behavior",
  "craft-keymap",
@@ -2040,12 +2092,12 @@ dependencies = [
 [[package]]
 name = "craft-tracked"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 
 [[package]]
 name = "craft-ui"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 dependencies = [
  "craft-cloud-ui",
  "craft-ui-canvas",
@@ -2059,7 +2111,7 @@ dependencies = [
 [[package]]
 name = "craft-ui-canvas"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 dependencies = [
  "craft-behavior",
  "craft-font-catalog",
@@ -2076,7 +2128,7 @@ dependencies = [
 [[package]]
 name = "craft-ui-contract"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 dependencies = [
  "accesskit",
  "craft-behavior",
@@ -2114,7 +2166,7 @@ dependencies = [
 [[package]]
 name = "craft-ui-macros"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 dependencies = [
  "proc-macro-crate",
  "proc-macro2",
@@ -2125,7 +2177,7 @@ dependencies = [
 [[package]]
 name = "craft-ui-panels"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 dependencies = [
  "craft-behavior",
  "craft-host",
@@ -2143,7 +2195,7 @@ dependencies = [
 [[package]]
 name = "craft-ui-patterns"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 dependencies = [
  "craft-behavior",
  "craft-host",
@@ -2164,7 +2216,7 @@ dependencies = [
 [[package]]
 name = "craft-ui-shell"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 dependencies = [
  "craft-behavior",
  "craft-host",
@@ -2185,7 +2237,7 @@ dependencies = [
 [[package]]
 name = "craft-ui-widgets"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 dependencies = [
  "craft-behavior",
  "craft-host",
@@ -2204,7 +2256,7 @@ dependencies = [
 [[package]]
 name = "craft-update"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 dependencies = [
  "base64 0.22.1",
  "chrono",
@@ -2222,7 +2274,7 @@ dependencies = [
  "semver",
  "serde",
  "serde_json",
- "sha2",
+ "sha2 0.10.9",
  "tar",
  "tempfile",
  "toml",
@@ -2236,7 +2288,7 @@ dependencies = [
 [[package]]
 name = "craft-video"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 dependencies = [
  "craft-media",
  "rav1e",
@@ -2247,7 +2299,7 @@ dependencies = [
 [[package]]
 name = "craft-web-api"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 dependencies = [
  "js-sys",
  "serde_json",
@@ -2258,7 +2310,7 @@ dependencies = [
 [[package]]
 name = "craft-web-host"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 dependencies = [
  "craft-host",
  "craft-platform",
@@ -2270,7 +2322,7 @@ dependencies = [
 [[package]]
 name = "craft-win32"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 dependencies = [
  "winsafe",
 ]
@@ -2278,7 +2330,7 @@ dependencies = [
 [[package]]
 name = "craft-window"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 dependencies = [
  "craft-appkit",
  "craft-atomic",
@@ -2310,7 +2362,7 @@ dependencies = [
 [[package]]
 name = "craft-xml"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 dependencies = [
  "quick-xml 0.41.0",
  "serde",
@@ -2320,7 +2372,7 @@ dependencies = [
 [[package]]
 name = "craft-zip"
 version = "0.1.0"
-source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=0942638437aaf820ed4f760897773a33e30cc7bb#0942638437aaf820ed4f760897773a33e30cc7bb"
+source = "git+https://github.com/hikashop-nicolas/craft-libs?rev=13e20b8f173f0b3c67b682c2165bb6f613ab7fb9#13e20b8f173f0b3c67b682c2165bb6f613ab7fb9"
 dependencies = [
  "flate2",
  "thiserror 2.0.21",
@@ -2405,6 +2457,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ce6e4c961d6cd6c9a86db418387425e8bdeaf05b3c8bc1411e6dca4c252f1453"
 dependencies = [
  "hybrid-array",
+]
+
+[[package]]
+name = "ctutils"
+version = "0.4.8"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "261af4dc7a06ea8a527a8717d8cbba3417530d6ea14e1edb3de6b67806be474f"
+dependencies = [
+ "cmov",
 ]
 
 [[package]]
@@ -2643,6 +2704,7 @@ version = "0.20.0"
 dependencies = [
  "craft-cfb",
  "craft-drawingml",
+ "craft-odf",
  "craft-opc",
  "craft-ppt-binary",
  "craft-pptx",
@@ -2652,6 +2714,7 @@ dependencies = [
  "deckcraft-geom",
  "deckcraft-model",
  "image",
+ "log",
  "quick-xml 0.41.0",
  "serde_json",
  "thiserror 2.0.21",
@@ -2830,6 +2893,7 @@ dependencies = [
  "block-buffer 0.12.1",
  "const-oid 0.10.3",
  "crypto-common 0.2.2",
+ "ctutils",
 ]
 
 [[package]]
@@ -3001,7 +3065,7 @@ dependencies = [
  "curve25519-dalek",
  "ed25519",
  "serde",
- "sha2",
+ "sha2 0.10.9",
  "subtle",
  "zeroize",
 ]
@@ -3700,9 +3764,11 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "899def5c37c4fd7b2664648c28120ecec138e4d395b459e5ca34f9cce2dd77fd"
 dependencies = [
  "cfg-if",
+ "js-sys",
  "libc",
  "r-efi 5.3.0",
  "wasip2",
+ "wasm-bindgen",
 ]
 
 [[package]]
@@ -4017,6 +4083,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6c49c37c09c17a53d937dfbb742eb3a961d65a994e6bcdcf37e7399d0cc8ab5e"
 dependencies = [
  "digest 0.10.7",
+]
+
+[[package]]
+name = "hmac"
+version = "0.13.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6303bc9732ae41b04cb554b844a762b4115a61bfaa81e3e83050991eeb56863f"
+dependencies = [
+ "digest 0.11.3",
 ]
 
 [[package]]
@@ -4524,6 +4599,15 @@ checksum = "cc4e190f5d26ca7051642629da2c52fc03bde85a03197c99408dcd291734c855"
 dependencies = [
  "equivalent",
  "hashbrown 0.17.1",
+]
+
+[[package]]
+name = "inout"
+version = "0.2.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3a580c13f0ffc335ef42dd3f6b1a41b726051c5e1656d9a3aa6fddb3c5dfbbf9"
+dependencies = [
+ "hybrid-array",
 ]
 
 [[package]]
@@ -7188,6 +7272,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "sha1"
+version = "0.11.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "aacc4cc499359472b4abe1bf11d0b12e688af9a805fa5e3016f9a386dc2d0214"
+dependencies = [
+ "cfg-if",
+ "cpufeatures 0.3.1",
+ "digest 0.11.3",
+]
+
+[[package]]
 name = "sha2"
 version = "0.10.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -7196,6 +7291,17 @@ dependencies = [
  "cfg-if",
  "cpufeatures 0.2.17",
  "digest 0.10.7",
+]
+
+[[package]]
+name = "sha2"
+version = "0.11.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "820083d430c52864bf834423fc988cbcf61685d6f9d22a765a64e3f6cfe3521c"
+dependencies = [
+ "cfg-if",
+ "cpufeatures 0.3.1",
+ "digest 0.11.3",
 ]
 
 [[package]]
@@ -7260,7 +7366,7 @@ dependencies = [
  "digest 0.10.7",
  "pem",
  "rand_core 0.10.1",
- "sha2",
+ "sha2 0.10.9",
  "signature",
  "sigstore-types",
  "spki",
@@ -9694,7 +9800,7 @@ checksum = "1301e935010a701ae5f8655edc0ad17c44bad3ac5ce8c39185f75453b720ae94"
 dependencies = [
  "const-oid 0.9.6",
  "der",
- "sha1",
+ "sha1 0.10.7",
  "signature",
  "spki",
  "tls_codec",

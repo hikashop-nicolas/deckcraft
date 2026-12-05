@@ -9,6 +9,10 @@
 
 mod cfb;
 mod convert;
+mod odp;
+mod odp_chart;
+pub mod odp_fx;
+pub mod odp_write;
 mod xml;
 
 pub use craft_pptx::MAX_TAG_BYTES;
@@ -590,6 +594,11 @@ fn plays_as_build(effects: &[&deckcraft_model::anim::Animation], offsets: &[u32]
     matched == effects.len()
 }
 
+/// Folds per-paragraph effects that play as one by-paragraph build back into that build.
+pub(crate) fn fold_paragraph_builds(slide: &mut deckcraft_model::Slide) {
+    fold_slide_paragraph_builds(slide, &SlideTimingInfo::default());
+}
+
 fn fold_slide_paragraph_builds(slide: &mut deckcraft_model::Slide, info: &SlideTimingInfo) {
     use deckcraft_model::anim::{Animation, TextBuild};
     let same = |x: &Animation, y: &Animation| {
@@ -617,6 +626,16 @@ fn fold_slide_paragraph_builds(slide: &mut deckcraft_model::Slide, info: &SlideT
         }
     }
     slide.animations = folded;
+}
+
+/// Does this look like an OpenDocument presentation (`.odp`)?
+pub fn sniff_odp(bytes: &[u8]) -> bool {
+    odp::sniff(bytes)
+}
+
+/// Read an OpenDocument presentation (`.odp`): slides, text, shapes, pictures and notes.
+pub fn import_odp(bytes: &[u8]) -> Result<Presentation, PptxError> {
+    odp::import(bytes)
 }
 
 /// Read a `.pptx` / `.potx` / `.ppsx` package.
