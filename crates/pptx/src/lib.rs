@@ -656,6 +656,18 @@ pub fn import_with_chart_budget(bytes: &[u8], points: usize) -> Result<Presentat
     Ok(pres)
 }
 
+/// Is this a PowerPoint 95 or 97-2003 file (`.ppt`, `.pps`, `.pot`)?
+pub fn sniff_ppt(bytes: &[u8]) -> bool {
+    craft_ppt_binary::sniff(bytes)
+}
+
+/// Read a PowerPoint 95 or 97-2003 file through craft-ppt-binary, with the slides it lists but
+/// couldn't find.
+pub fn import_ppt(bytes: &[u8]) -> Result<(Presentation, Vec<String>), craft_ppt_binary::PptError> {
+    let (p, lost) = craft_ppt_binary::import_checked(bytes, &DeckDefaults)?;
+    Ok((convert::pres_from_craft(p), lost))
+}
+
 /// Read the theme of a `.thmx` file, or of a `.pptx` / `.potx`'s first master, with its media.
 pub fn import_theme(bytes: &[u8]) -> Result<(deckcraft_model::theme::Theme, Vec<deckcraft_model::MediaItem>), PptxError> {
     let (theme, media) = craft_pptx::import_theme(bytes)?;
