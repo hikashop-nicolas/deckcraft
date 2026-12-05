@@ -17,6 +17,8 @@ craft-opc = { git = "https://github.com/storytold/craft-libs", rev = "82ae596934
 craft-cfb = { git = "https://github.com/storytold/craft-libs", rev = "82ae5969349f2f70175011e01983eea32e4ae905", version = "0.1.0" }
 # The PowerPoint 97-2003 writer (craft-libs ppt-binary).
 craft-ppt-binary = { git = "https://github.com/storytold/craft-libs", rev = "82ae5969349f2f70175011e01983eea32e4ae905", version = "0.1.0" }
+# OpenDocument packages: the ZIP container, manifest and flat documents (.odp import and export).
+craft-odf = { git = "https://github.com/storytold/craft-libs", rev = "82ae5969349f2f70175011e01983eea32e4ae905", version = "0.1.0" }
 # Bounded XML reader and writer primitives.
 craft-xml = { git = "https://github.com/storytold/craft-libs", rev = "82ae5969349f2f70175011e01983eea32e4ae905", version = "0.1.0" }
 # DrawingML colours, themes, charts, tables and text (craft-libs#778, #792).
