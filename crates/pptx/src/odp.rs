@@ -1183,6 +1183,11 @@ fn shapes_of(cx: &mut Ctx, p: &mut Presentation, el: &El, out: &mut Vec<Shape>, 
             if body.body.autofit.is_none() {
                 body.body.autofit = Some(deckcraft_model::text::AutoFit::Shape);
             }
+            // A frame still at its minimum height keeps that size: fitting it to its text would move the text.
+            let min_h = el.attr("fo:min-height").map(str::to_string).or_else(|| frame_style(cx, pstyle, "min-height"));
+            if body.body.autofit == Some(deckcraft_model::text::AutoFit::Shape) && min_h.as_deref().and_then(length).is_some_and(|m| m >= x.h - 0.5) {
+                body.body.autofit = Some(deckcraft_model::text::AutoFit::None);
+            }
             // Paragraphs without their own alignment take the presentation style's.
             let align = match cx.styles.get("presentation", pstyle, "text-align").as_deref() {
                 Some("center") => Some(Align::Center),
@@ -1620,6 +1625,11 @@ fn border_line(v: &str) -> Option<Line> {
         }
     }
     Some(Line { fill: Some(fill?), width, ..Default::default() })
+}
+
+/// A graphic or presentation style property of a frame.
+fn frame_style(cx: &Ctx, style: Option<&str>, key: &str) -> Option<String> {
+    cx.styles.get("graphic", style, key).or_else(|| cx.styles.get("presentation", style, key))
 }
 
 /// Insets and vertical alignment from a frame's style.

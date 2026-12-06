@@ -605,3 +605,37 @@ fn tables_read_template_styles_and_borders() {
     assert_eq!(solid(&t2.rows[0].cells[0]), Some(head));
     assert!(t2.rows[0].cells[1].borders[0].is_some(), "border kept");
 }
+
+/// A frame LibreOffice keeps at its minimum height, and one its text has grown past it.
+fn min_height_odp() -> Vec<u8> {
+    let content = format!(
+        r##"<?xml version="1.0"?><office:document-content {NS}><office:automatic-styles>
+<style:style style:name="pr1" style:family="presentation"><style:graphic-properties draw:auto-grow-height="true" fo:min-height="16.26cm" draw:textarea-vertical-align="middle"/></style:style>
+<style:style style:name="pr2" style:family="presentation"><style:graphic-properties draw:auto-grow-height="true" fo:min-height="1cm"/></style:style>
+</office:automatic-styles><office:body><office:presentation>
+<draw:page draw:name="One">
+<draw:frame presentation:style-name="pr1" presentation:class="subtitle" svg:x="1cm" svg:y="1cm" svg:width="25cm" svg:height="16.26cm"><draw:text-box><text:p>Kept</text:p></draw:text-box></draw:frame>
+<draw:frame presentation:style-name="pr2" svg:x="1cm" svg:y="18cm" svg:width="25cm" svg:height="3cm"><draw:text-box><text:p>Grown</text:p></draw:text-box></draw:frame>
+</draw:page>
+</office:presentation></office:body></office:document-content>"##
+    );
+    let mut z = zip::ZipWriter::new(Cursor::new(Vec::new()));
+    let stored = SimpleFileOptions::default().compression_method(zip::CompressionMethod::Stored);
+    for (name, data) in [("mimetype", b"application/vnd.oasis.opendocument.presentation".as_slice()), ("content.xml", content.as_bytes())] {
+        z.start_file(name, stored).expect("start");
+        z.write_all(data).expect("write");
+    }
+    z.finish().expect("finish").into_inner()
+}
+
+#[test]
+fn a_frame_at_its_minimum_height_keeps_its_size() {
+    use deckcraft_model::text::AutoFit;
+    let p = deckcraft_pptx::import_odp(&min_height_odp()).expect("import");
+    let fit = |s: &str| {
+        let t = p.slides[0].shapes.iter().find_map(|sh| sh.text.as_ref().filter(|t| t.text().contains(s))).expect("frame");
+        t.body.autofit.clone()
+    };
+    assert_eq!(fit("Kept"), Some(AutoFit::None));
+    assert_eq!(fit("Grown"), Some(AutoFit::Shape));
+}
