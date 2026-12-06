@@ -2216,6 +2216,17 @@ fn table_borders_are_hit_where_they_are_drawn() {
 }
 
 #[test]
+fn a_wide_touch_tolerance_still_reaches_the_cells_of_thin_rows() {
+    let mut s = session();
+    let id = table_at(&mut s, &[100.0, 100.0, 100.0], json!([["a", "b", "c"], ["d", "e", "f"]]));
+    // A finger at half zoom: 28 points, wider than half of a 40-point row.
+    let hit = |s: &Session, x: f64, y: f64| s.hit_test(deckcraft_geom::Point::new(x, y), 28.0);
+    assert!(matches!(hit(&s, 150.0, 120.0), Some(tools::Hit::Shape { .. })), "the middle of a cell");
+    assert_eq!(hit(&s, 150.0, 136.0), Some(tools::Hit::TableRow { id, row: 0 }), "near the border");
+    assert_eq!(hit(&s, 196.0, 120.0), Some(tools::Hit::TableColumn { id, col: 0 }));
+}
+
+#[test]
 fn dragging_column_borders_resizes_columns() {
     let mut s = session();
     let id = table_at(&mut s, &[100.0, 100.0, 100.0], json!([["a", "b", "c"], ["d", "e", "f"]]));

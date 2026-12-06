@@ -221,7 +221,8 @@ impl TableFrame {
 
     /// The draggable border within `tol` of table-local point `p`: the inner borders and the right
     /// and bottom edges (the left and top edges move the table). Borders hidden inside merged
-    /// cells don't count.
+    /// cells don't count. The middle half of each row and column is never a border, so a touch
+    /// tolerance wider than a thin row still reaches its cells.
     pub fn border_at(&self, p: Point, tol: f64) -> Option<TableBorder> {
         let (w, h) = (self.width(), self.height());
         if !(p.x >= -tol && p.y >= -tol && p.x <= w + tol && p.y <= h + tol) {
@@ -230,9 +231,15 @@ impl TableFrame {
         let q = Point::new(p.x.clamp(0.0, w), p.y.clamp(0.0, h));
         let mut best: Option<(f64, TableBorder)> = None;
         let mut x = 0.0;
+        // A border's reach: `tol`, but no more than a quarter of the thinner track beside it.
+        let reach = |sizes: &[f64], i: usize| {
+            let next = sizes.get(i + 1).copied().unwrap_or(f64::INFINITY);
+            tol.min(sizes[i].max(0.0).min(next.max(0.0)) / 4.0)
+        };
         for (i, cw) in self.cols.iter().enumerate() {
             x += cw.max(0.0);
             let d = (p.x - x).abs();
+            let tol = reach(&self.cols, i);
             // A cell ending at this edge at this height shows the border.
             let shown = self.cells.iter().any(|(_, _, r)| (r.x1 - x).abs() < 1e-6 && q.y >= r.y0 && q.y <= r.y1);
             if d <= tol && shown && best.is_none_or(|b| d < b.0) {
@@ -243,6 +250,7 @@ impl TableFrame {
         for (i, rh) in self.heights.iter().enumerate() {
             y += rh.max(0.0);
             let d = (p.y - y).abs();
+            let tol = reach(&self.heights, i);
             let shown = self.cells.iter().any(|(_, _, r)| (r.y1 - y).abs() < 1e-6 && q.x >= r.x0 && q.x <= r.x1);
             if d <= tol && shown && best.is_none_or(|b| d < b.0) {
                 best = Some((d, TableBorder::Row(i)));
