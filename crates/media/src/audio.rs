@@ -4,14 +4,22 @@
 //! ADTS), ALAC, FLAC, WAV, AIFF, CAF, Vorbis, PCM in MP4 / Matroska — goes through symphonia
 //! (MPL-2.0, used unmodified), with gapless trimming on.
 
+#[cfg(feature = "symphonia")]
 use std::io::Cursor;
 
+#[cfg(feature = "symphonia")]
 use symphonia::core::audio::SampleBuffer;
+#[cfg(feature = "symphonia")]
 use symphonia::core::codecs::{CODEC_TYPE_NULL, Decoder, DecoderOptions};
+#[cfg(feature = "symphonia")]
 use symphonia::core::errors::Error as SymError;
+#[cfg(feature = "symphonia")]
 use symphonia::core::formats::{FormatOptions, Track};
+#[cfg(feature = "symphonia")]
 use symphonia::core::io::{MediaSourceStream, MediaSourceStreamOptions};
+#[cfg(feature = "symphonia")]
 use symphonia::core::meta::MetadataOptions;
+#[cfg(feature = "symphonia")]
 use symphonia::core::probe::Hint;
 
 use crate::{Bytes, Container, MediaError, Result};
@@ -60,9 +68,11 @@ impl Pcm {
     }
 }
 
+#[cfg(feature = "symphonia")]
 /// Bytes as a symphonia source without copying them.
 struct Shared(Bytes);
 
+#[cfg(feature = "symphonia")]
 impl AsRef<[u8]> for Shared {
     fn as_ref(&self) -> &[u8] {
         &self.0
@@ -155,11 +165,18 @@ fn decode_mkv_opus(bytes: &Bytes) -> Option<Result<Pcm>> {
     })())
 }
 
+#[cfg(feature = "symphonia")]
 fn sym_err(e: SymError) -> MediaError {
     match e {
         SymError::Unsupported(what) => MediaError::Unsupported(what.to_string()),
         other => MediaError::Corrupt(other.to_string()),
     }
+}
+
+/// Without symphonia only our own decoders (Opus) read audio.
+#[cfg(not(feature = "symphonia"))]
+fn decode_symphonia(_bytes: &Bytes, ext: &str) -> Result<Pcm> {
+    Err(MediaError::Unsupported(format!("{ext} audio in this build")))
 }
 
 /// Runs symphonia, whose demuxers can panic on damaged files (Matroska's EBML reader asserts
@@ -168,13 +185,16 @@ fn contained<T>(f: impl FnOnce() -> Result<T>) -> Result<T> {
     std::panic::catch_unwind(std::panic::AssertUnwindSafe(f)).unwrap_or_else(|_| Err(MediaError::Corrupt("the audio could not be read".into())))
 }
 
+#[cfg(feature = "symphonia")]
 /// Demux errors in a row after which a file is taken to have no more audio.
 const MAX_DEMUX_ERRORS: u32 = 64;
 
+#[cfg(feature = "symphonia")]
 fn decode_symphonia(bytes: &Bytes, ext: &str) -> Result<Pcm> {
     decode_symphonia_capped(bytes, ext, MAX_PCM_SAMPLES)
 }
 
+#[cfg(feature = "symphonia")]
 /// The track playback decodes, with its decoder: the first one a decoder can be made for (a
 /// video's audio track follows its video track). The duration probe measures the same track.
 fn playable_track(tracks: &[Track]) -> Option<(u32, Box<dyn Decoder>)> {
@@ -185,6 +205,7 @@ fn playable_track(tracks: &[Track]) -> Option<(u32, Box<dyn Decoder>)> {
         .find_map(|t| codecs.make(&t.codec_params, &DecoderOptions::default()).ok().map(|d| (t.id, d)))
 }
 
+#[cfg(feature = "symphonia")]
 /// [`decode_symphonia`] stopping once `max_samples` samples have been decoded.
 fn decode_symphonia_capped(bytes: &Bytes, ext: &str, max_samples: usize) -> Result<Pcm> {
     let mss = MediaSourceStream::new(Box::new(Cursor::new(Shared(bytes.clone()))), MediaSourceStreamOptions::default());
@@ -280,6 +301,7 @@ fn decode_symphonia_capped(bytes: &Bytes, ext: &str, max_samples: usize) -> Resu
     Ok(Pcm { rate, channels: channels.max(1), samples: out })
 }
 
+#[cfg(feature = "symphonia")]
 /// Sample rate, channels and frame count from symphonia's container probe (no decoding).
 pub(crate) fn probe_symphonia(bytes: &Bytes, ext: &str) -> Option<(String, u32, u16, Option<u64>)> {
     let mss = MediaSourceStream::new(Box::new(Cursor::new(Shared(bytes.clone()))), MediaSourceStreamOptions::default());
@@ -296,6 +318,7 @@ pub(crate) fn probe_symphonia(bytes: &Bytes, ext: &str) -> Option<(String, u32, 
     Some((name, p.sample_rate.unwrap_or(0), p.channels.map(|c| c.count() as u16).unwrap_or(0), p.n_frames))
 }
 
+#[cfg(feature = "symphonia")]
 /// Length in milliseconds of the track playback decodes, summed from its packet durations: the
 /// file is demuxed but not decoded. `None` when the demuxer reports no durations. Callers must
 /// pass [`crate::mp4guard::check`] first: the demuxer reads each sample whole at its `stsz` size.
@@ -375,6 +398,7 @@ mod tests {
         assert!((r.at(101, 0) - 0.505).abs() < 1e-3);
     }
 
+    #[cfg(feature = "symphonia")]
     /// A long decode stops at the sample cap and keeps what it has, like the Opus paths, so audio
     /// past the cap still plays (up to the cap) instead of failing.
     #[test]
@@ -388,6 +412,7 @@ mod tests {
         assert_eq!(capped.samples[..], full.samples[..capped.samples.len()], "the start is kept as decoded");
     }
 
+    #[cfg(feature = "symphonia")]
     /// The duration is measured on the track playback decodes: the first one a decoder can be made
     /// for, not the first one with any codec.
     #[test]
@@ -405,6 +430,7 @@ mod tests {
         assert_eq!(playable_track(&tracks).map(|(id, _)| id), Some(2));
     }
 
+    #[cfg(feature = "symphonia")]
     #[test]
     fn demux_duration_matches_decoded_length() {
         let b: Bytes = std::sync::Arc::new(std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/tone.aac")).unwrap_or_default());

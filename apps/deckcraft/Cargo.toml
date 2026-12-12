@@ -14,7 +14,7 @@ workspace = true
 craft-nightly = { workspace = true }
 deckcraft-engine = { workspace = true }
 deckcraft-ui-egui = { workspace = true }
-deckcraft-media = { workspace = true }
+deckcraft-media = { workspace = true, features = ["symphonia"] }
 craft = { workspace = true, features = ["ui-app", "window", "gpu-startup", "quit", "dialogs", "platform", "platform-clipboard-system", "automation", "settings", "font-catalog"] }
 # `clipboard` is the OS clipboard (Ctrl+C/X/V with other apps). Without it egui simulates one inside
 # the app; the egui 0.37 migration (#1350) dropped it from this list.

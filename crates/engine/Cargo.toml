@@ -42,9 +42,12 @@ craft-metafile = { workspace = true, features = ["write"] }
 js-sys = "0.3"
 
 [features]
-default = ["video-posters", "picture-codecs"]
+default = ["video-posters", "picture-codecs", "audio-probe"]
 # Decode a video's poster frame in the engine (H.264, HEVC, VP9, AV1). Without it the host passes the frame as `poster`
 # (a web host draws it from a <video>), and the video decoders stay out of the build.
 video-posters = []
 # Decode TIFF and WebP pictures; without it the host supplies PNG display copies (media.undecodable, media.setDisplay).
 picture-codecs = ["deckcraft-render/tiff-webp"]
+# Probe audio through symphonia; without it the headers of WAV, AIFF, CAF, FLAC, MP3 and AAC give the
+# stream parameters (about 0.6 MB smaller, for a host that plays the audio itself).
+audio-probe = ["deckcraft-media/symphonia"]

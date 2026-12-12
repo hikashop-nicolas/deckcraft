@@ -19,6 +19,8 @@
 pub mod audio;
 pub mod clip;
 pub mod feed;
+#[cfg(any(not(feature = "symphonia"), test))]
+mod headers;
 mod mp4guard;
 pub mod player;
 pub mod probe;

@@ -103,6 +103,7 @@ fn device_clock_drives_position() {
     assert!((pos - 0.1).abs() < 1e-6, "{pos}");
 }
 
+#[cfg(feature = "symphonia")]
 /// 16-bit mono WAV of a constant level, `secs` long at 8 kHz.
 fn wav_level(secs: f64, amp: f32) -> Bytes {
     let rate = 8_000u32;
@@ -125,10 +126,12 @@ fn wav_level(secs: f64, amp: f32) -> Bytes {
     Arc::new(b)
 }
 
+#[cfg(feature = "symphonia")]
 fn audible(duration: f64) -> VoiceSpec {
     VoiceSpec { clip: ClipParams::default(), looping: false, duration, audio: true }
 }
 
+#[cfg(feature = "symphonia")]
 /// First mixed sample of voice `key`, after its audio has decoded.
 fn first_sample(p: &Player, key: u64) -> f32 {
     assert!(p.wait_loaded(key, std::time::Duration::from_secs(5)), "decode");
@@ -137,6 +140,8 @@ fn first_sample(p: &Player, key: u64) -> f32 {
     buf[0]
 }
 
+// The WAV it plays decodes through symphonia.
+#[cfg(feature = "symphonia")]
 #[test]
 fn replacing_the_source_plays_the_new_audio_and_keeps_its_bytes() {
     let mut p = Player::new(None);

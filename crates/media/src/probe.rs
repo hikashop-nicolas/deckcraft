@@ -47,6 +47,7 @@ fn ms(secs: f64) -> u64 {
 }
 
 /// Probe `bytes`.
+#[cfg(feature = "symphonia")]
 pub fn probe(bytes: &Bytes) -> Result<MediaInfo> {
     let mut info = probe_headers(bytes)?;
     if info.duration_ms == 0 && info.audio.as_ref().is_some_and(|a| a.decodable) && info.video.is_none() {
@@ -61,6 +62,12 @@ pub fn probe(bytes: &Bytes) -> Result<MediaInfo> {
         }
     }
     Ok(info)
+}
+
+/// Probe `bytes` (the header reader already counts MP3 and ADTS frames).
+#[cfg(not(feature = "symphonia"))]
+pub fn probe(bytes: &Bytes) -> Result<MediaInfo> {
+    probe_headers(bytes)
 }
 
 /// [`probe`] from the headers alone, without decoding: a raw MP3 or ADTS stream without an
@@ -78,10 +85,12 @@ pub fn probe_headers(bytes: &Bytes) -> Result<MediaInfo> {
         // Plain audio files (and anything our demuxers didn't describe): symphonia's probe.
         // Symphonia opens an MP4 wherever its probe finds an `ftyp` (after leading ID3v2 tags too).
         crate::mp4guard::check(c, bytes)?;
-        let (codec, rate, channels, frames) = std::panic::catch_unwind(|| crate::audio::probe_symphonia(bytes, c.name()))
-            .ok()
-            .flatten()
-            .ok_or_else(|| MediaError::Unsupported("this kind of media file".into()))?;
+        #[cfg(feature = "symphonia")]
+        let params = std::panic::catch_unwind(|| crate::audio::probe_symphonia(bytes, c.name())).ok().flatten();
+        // Without symphonia (the web engine) the stream parameters come from the headers alone.
+        #[cfg(not(feature = "symphonia"))]
+        let params = crate::headers::read(bytes, c);
+        let (codec, rate, channels, frames) = params.ok_or_else(|| MediaError::Unsupported("this kind of media file".into()))?;
         info.audio = Some(AudioInfo { codec: codec_label(&codec), sample_rate: rate, channels, decodable: true });
         if info.duration_ms == 0
             && let Some(n) = frames

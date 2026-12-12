@@ -24,8 +24,10 @@ serde = { workspace = true }
 wasm-bindgen = "0.2"
 
 [features]
-default = ["video-posters", "picture-codecs"]
+default = ["video-posters", "picture-codecs", "audio-probe"]
 # See deckcraft-engine's: off (--no-default-features), the host supplies poster frames and the module is about 1.2 MB smaller.
 video-posters = ["deckcraft-engine/video-posters"]
 # Off, TIFF and WebP pictures are drawn from PNG copies the host converts (about 0.9 MB smaller).
 picture-codecs = ["deckcraft-engine/picture-codecs"]
+# Off, audio is probed from its headers (WAV, AIFF, CAF, FLAC, MP3, AAC) and the host plays it (about 0.6 MB smaller).
+audio-probe = ["deckcraft-engine/audio-probe"]
